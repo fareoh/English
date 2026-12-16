@@ -1,0 +1,2038 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>台灣學測英文單字複習網站（3–6 級全收錄・大幅擴充題庫版）</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Inter"', '"Noto Sans TC"', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    .perspective-1000 { perspective: 1000px; }
+    .transform-style-3d { transform-style: preserve-3d; }
+    .backface-hidden { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+    .rotate-y-180 { transform: rotateY(180deg); }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in { animation: fadeIn 0.22s ease-out forwards; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- 頂部導覽與即時儀表板 -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3.5 gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-blue-700 flex items-center justify-center text-white font-extrabold text-lg shadow-md shadow-indigo-200 shrink-0">
+            學測
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="text-base sm:text-xl font-extrabold text-slate-900 tracking-tight">台灣學測英文單字複習網站</h1>
+              <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">Lv.3–6 擴充題庫版</span>
+            </div>
+            <p class="text-xs text-slate-500">180 高頻單字 × 四大實戰題型 × 錯題精熟重練 × 30組相似字75題庫</p>
+          </div>
+        </div>
+
+        <!-- 學習數據卡 -->
+        <div class="grid grid-cols-4 gap-2 sm:gap-3 text-center">
+          <div class="bg-slate-50 border border-slate-200/80 rounded-xl px-2.5 py-1.5">
+            <div class="text-[11px] font-medium text-slate-500">總字庫</div>
+            <div id="stat-total" class="text-sm sm:text-base font-extrabold text-slate-800">180</div>
+          </div>
+          <div class="bg-rose-50/70 border border-rose-200/80 rounded-xl px-2.5 py-1.5">
+            <div class="text-[11px] font-medium text-rose-600">待複習錯題</div>
+            <div id="stat-mistakes" class="text-sm sm:text-base font-extrabold text-rose-600">0</div>
+          </div>
+          <div class="bg-emerald-50/70 border border-emerald-200/80 rounded-xl px-2.5 py-1.5">
+            <div class="text-[11px] font-medium text-emerald-700">已精熟</div>
+            <div id="stat-mastered" class="text-sm sm:text-base font-extrabold text-emerald-600">0</div>
+          </div>
+          <div class="bg-amber-50/70 border border-amber-200/80 rounded-xl px-2.5 py-1.5">
+            <div class="text-[11px] font-medium text-amber-700">連勝紀錄</div>
+            <div id="stat-streak" class="text-sm sm:text-base font-extrabold text-amber-600">0 🔥</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 主導覽分頁籤 -->
+      <nav class="flex overflow-x-auto gap-1 sm:gap-2 pb-0 -mb-px" aria-label="主要功能選單">
+        <button onclick="switchTab('quiz')" id="tab-btn-quiz" class="nav-tab whitespace-nowrap px-3.5 py-2.5 text-sm font-bold border-b-2 transition-all flex items-center gap-1.5 border-indigo-600 text-indigo-600">
+          <span>📝</span> 單字測驗 (180題庫)
+        </button>
+        <button onclick="switchTab('mistakes')" id="tab-btn-mistakes" class="nav-tab whitespace-nowrap px-3.5 py-2.5 text-sm font-bold border-b-2 transition-all flex items-center gap-1.5 border-transparent text-slate-500 hover:text-slate-800 hover:border-slate-300">
+          <span>🔁</span> 錯題本與重練
+          <span id="nav-mistake-badge" class="ml-0.5 px-1.5 py-0.2 text-xs rounded-full bg-rose-100 text-rose-700 font-extrabold">0</span>
+        </button>
+        <button onclick="switchTab('confusable')" id="tab-btn-confusable" class="nav-tab whitespace-nowrap px-3.5 py-2.5 text-sm font-bold border-b-2 transition-all flex items-center gap-1.5 border-transparent text-slate-500 hover:text-slate-800 hover:border-slate-300">
+          <span>⚖️</span> 相似字詞實驗室 (30組/75題)
+        </button>
+        <button onclick="switchTab('wordbank')" id="tab-btn-wordbank" class="nav-tab whitespace-nowrap px-3.5 py-2.5 text-sm font-bold border-b-2 transition-all flex items-center gap-1.5 border-transparent text-slate-500 hover:text-slate-800 hover:border-slate-300">
+          <span>📚</span> 3–6級單字庫
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- 輕量提示框 -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- 主要內容區 -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- =========================================================
+         TAB 1: 單字測驗模組 (4 種題型 + 180 題擴充題庫)
+    ========================================================== -->
+    <section id="view-quiz" class="tab-view animate-fade-in">
+      <!-- 測驗設定面板 -->
+      <div id="quiz-setup-panel" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-7 max-w-4xl mx-auto">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-5">
+          <div>
+            <h2 class="text-xl font-extrabold text-slate-900">學測單字實戰測驗設定</h2>
+            <p class="text-sm text-slate-500 mt-0.5">涵蓋大考中心 3–6 級共 180 個核心單字，答錯自動收錄至錯題本</p>
+          </div>
+          <span class="hidden sm:inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700">支援 1–4 快捷鍵 & Enter</span>
+        </div>
+
+        <!-- 1. 級別多選 -->
+        <div class="mb-6">
+          <div class="flex items-center justify-between mb-2.5">
+            <label class="text-sm font-bold text-slate-700">1. 選擇大考中心字彙級別（可複選）</label>
+            <button type="button" onclick="toggleAllQuizLevels()" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800">全選 / 切換</button>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <button type="button" onclick="toggleQuizLevel(3)" id="q-lvl-3" class="q-lvl-btn p-3 rounded-xl border-2 border-emerald-500 bg-emerald-50/70 text-emerald-900 font-bold text-sm flex flex-col items-center transition">
+              <span>Level 3 (45字)</span>
+              <span class="text-[11px] font-medium text-emerald-700 mt-0.5">基礎核心高頻</span>
+            </button>
+            <button type="button" onclick="toggleQuizLevel(4)" id="q-lvl-4" class="q-lvl-btn p-3 rounded-xl border-2 border-sky-500 bg-sky-50/70 text-sky-900 font-bold text-sm flex flex-col items-center transition">
+              <span>Level 4 (45字)</span>
+              <span class="text-[11px] font-medium text-sky-700 mt-0.5">中級進階詞彙</span>
+            </button>
+            <button type="button" onclick="toggleQuizLevel(5)" id="q-lvl-5" class="q-lvl-btn p-3 rounded-xl border-2 border-amber-500 bg-amber-50/70 text-amber-900 font-bold text-sm flex flex-col items-center transition">
+              <span>Level 5 (45字)</span>
+              <span class="text-[11px] font-medium text-amber-700 mt-0.5">學測關鍵考點</span>
+            </button>
+            <button type="button" onclick="toggleQuizLevel(6)" id="q-lvl-6" class="q-lvl-btn p-3 rounded-xl border-2 border-purple-500 bg-purple-50/70 text-purple-900 font-bold text-sm flex flex-col items-center transition">
+              <span>Level 6 (45字)</span>
+              <span class="text-[11px] font-medium text-purple-700 mt-0.5">頂標決勝難字</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 2. 四大題型選擇 -->
+        <div class="mb-6">
+          <label class="block text-sm font-bold text-slate-700 mb-2.5">2. 選擇測驗題型（共 4 種模式）</label>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button type="button" onclick="setQuizMode('en2zh')" id="q-mode-en2zh" class="q-mode-btn p-3.5 rounded-xl border-2 border-indigo-600 bg-indigo-50/70 text-left transition">
+              <div class="font-bold text-sm text-indigo-900">① 英選中（字義辨識）</div>
+              <div class="text-xs text-slate-600 mt-1">看英文單字與發音，快速選出正確中文釋義</div>
+            </button>
+            <button type="button" onclick="setQuizMode('zh2en')" id="q-mode-zh2en" class="q-mode-btn p-3.5 rounded-xl border-2 border-slate-200 bg-white hover:border-slate-300 text-left transition">
+              <div class="font-bold text-sm text-slate-800">② 中選英（拼字辨識）</div>
+              <div class="text-xs text-slate-500 mt-1">看中文釋義與常見搭配詞，選出對應英文單字</div>
+            </button>
+            <button type="button" onclick="setQuizMode('context_mcq')" id="q-mode-context_mcq" class="q-mode-btn p-3.5 rounded-xl border-2 border-slate-200 bg-white hover:border-slate-300 text-left transition">
+              <div class="font-bold text-sm text-slate-800">③ 學測詞彙選擇題（情境四選一）</div>
+              <div class="text-xs text-slate-500 mt-1">模擬學測第一大題，依完整英文語境選出最適合單字</div>
+            </button>
+            <button type="button" onclick="setQuizMode('spelling_cloze')" id="q-mode-spelling_cloze" class="q-mode-btn p-3.5 rounded-xl border-2 border-slate-200 bg-white hover:border-slate-300 text-left transition">
+              <div class="font-bold text-sm text-slate-800">④ 學測文意字彙（拼寫填空）</div>
+              <div class="text-xs text-slate-500 mt-1">給定上下文、首尾字母與詞性提示，親手拼出完整單字</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- 3. 題數選擇 -->
+        <div class="mb-7">
+          <label class="block text-sm font-bold text-slate-700 mb-2.5">3. 選擇測驗題數</label>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="setQuizCount(10)" id="q-cnt-10" class="q-cnt-btn px-4 py-2.5 rounded-xl border-2 border-indigo-600 bg-indigo-600 text-white font-bold text-xs sm:text-sm transition">10 題</button>
+            <button type="button" onclick="setQuizCount(20)" id="q-cnt-20" class="q-cnt-btn px-4 py-2.5 rounded-xl border-2 border-slate-200 bg-white text-slate-700 hover:border-slate-300 font-bold text-xs sm:text-sm transition">20 題</button>
+            <button type="button" onclick="setQuizCount(30)" id="q-cnt-30" class="q-cnt-btn px-4 py-2.5 rounded-xl border-2 border-slate-200 bg-white text-slate-700 hover:border-slate-300 font-bold text-xs sm:text-sm transition">30 題</button>
+            <button type="button" onclick="setQuizCount(50)" id="q-cnt-50" class="q-cnt-btn px-4 py-2.5 rounded-xl border-2 border-slate-200 bg-white text-slate-700 hover:border-slate-300 font-bold text-xs sm:text-sm transition">50 題（全真耐力）</button>
+            <button type="button" onclick="setQuizCount(999)" id="q-cnt-999" class="q-cnt-btn px-4 py-2.5 rounded-xl border-2 border-slate-200 bg-white text-slate-700 hover:border-slate-300 font-bold text-xs sm:text-sm transition">全部符合題庫</button>
+          </div>
+        </div>
+
+        <button type="button" onclick="startQuiz(false)" class="w-full py-3.5 px-6 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-extrabold text-base shadow-md shadow-indigo-200 transition flex items-center justify-center gap-2">
+          <span>🚀</span> 開始單字測驗
+        </button>
+      </div>
+
+      <!-- 測驗進行中介面 -->
+      <div id="quiz-active-panel" class="hidden max-w-3xl mx-auto">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="exitQuiz()" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 transition">← 結束測驗</button>
+            <span id="quiz-mode-badge" class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-800">一般測驗模式</span>
+          </div>
+          <div class="text-sm font-bold text-slate-600">
+            第 <span id="quiz-progress-curr" class="text-indigo-600">1</span> / <span id="quiz-progress-total">10</span> 題
+          </div>
+        </div>
+
+        <div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden mb-5">
+          <div id="quiz-progress-bar" class="bg-indigo-600 h-full transition-all duration-300" style="width: 10%;"></div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-8">
+          <div class="flex items-center justify-between mb-4">
+            <span id="quiz-card-level" class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-emerald-100 text-emerald-800">Level 3</span>
+            <span id="quiz-card-pos" class="text-xs font-bold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg">v.</span>
+          </div>
+
+          <!-- 題幹區 -->
+          <div id="quiz-prompt-area" class="mb-6"></div>
+
+          <!-- 四選一選項區 -->
+          <div id="quiz-options-area" class="grid grid-cols-1 gap-3"></div>
+
+          <!-- 文意字彙拼寫輸入區 -->
+          <div id="quiz-spelling-area" class="hidden space-y-3">
+            <div class="flex flex-col sm:flex-row gap-2.5">
+              <input type="text" id="spelling-input" autocomplete="off" spellcheck="false" placeholder="請輸入完整英文單字..."
+                class="flex-1 px-4 py-3 rounded-xl border-2 border-slate-300 text-lg font-bold text-slate-900 focus:outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100" />
+              <button type="button" id="spelling-submit-btn" onclick="submitSpellingAnswer()"
+                class="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm transition shrink-0">
+                送出答案 (Enter)
+              </button>
+            </div>
+            <div class="flex items-center justify-between text-xs">
+              <button type="button" id="spelling-hint-btn" onclick="revealSpellingHint()" class="text-amber-700 hover:text-amber-900 font-bold underline">
+                💡 顯示中文釋義提示
+              </button>
+              <button type="button" id="spelling-giveup-btn" onclick="giveUpSpelling()" class="text-slate-500 hover:text-rose-600 font-semibold">
+                直接看解答（計入錯題）
+              </button>
+            </div>
+            <p id="spelling-zh-hint" class="hidden text-xs font-bold text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2"></p>
+          </div>
+
+          <!-- 答題後詳解區 -->
+          <div id="quiz-feedback-area" class="hidden mt-6 pt-5 border-t border-slate-100 animate-fade-in">
+            <div id="quiz-feedback-banner" class="p-3.5 rounded-xl mb-4 flex items-center justify-between"></div>
+
+            <div class="bg-slate-50 rounded-xl p-4 border border-slate-200/80 space-y-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <span id="fb-word" class="text-lg font-extrabold text-slate-900"></span>
+                <button type="button" id="fb-speak-btn" class="p-1.5 rounded-lg bg-white border border-slate-200 hover:bg-indigo-50 hover:text-indigo-600 text-slate-600 transition" title="聆聽發音">🔊</button>
+                <span id="fb-meaning" class="text-sm font-bold text-indigo-700 ml-auto"></span>
+              </div>
+              <div class="text-xs text-slate-600">
+                <span class="font-bold text-slate-700">常見搭配：</span><span id="fb-collocation"></span>
+              </div>
+              <div class="pt-1 border-t border-slate-200/60">
+                <p id="fb-example" class="text-sm text-slate-800 font-medium leading-relaxed"></p>
+                <p id="fb-example-zh" class="text-xs text-slate-500 mt-1"></p>
+              </div>
+            </div>
+
+            <button type="button" onclick="nextQuizQuestion()" id="quiz-next-btn" class="mt-5 w-full py-3 px-5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition flex items-center justify-center gap-2">
+              下一題 (Enter) →
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 測驗結算畫面 -->
+      <div id="quiz-summary-panel" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 max-w-2xl mx-auto text-center animate-fade-in">
+        <div class="w-16 h-16 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-3xl mx-auto mb-4">🎯</div>
+        <h2 class="text-2xl font-extrabold text-slate-900">測驗完成！</h2>
+        <p class="text-sm text-slate-500 mt-1">本次作答成績與錯題收錄統計如下</p>
+
+        <div class="grid grid-cols-3 gap-3 my-6">
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="text-xs text-slate-500 font-medium">答對率</div>
+            <div id="summary-accuracy" class="text-2xl font-extrabold text-indigo-600 mt-1">80%</div>
+          </div>
+          <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200">
+            <div class="text-xs text-emerald-700 font-medium">答對題數</div>
+            <div id="summary-correct" class="text-2xl font-extrabold text-emerald-600 mt-1">8 / 10</div>
+          </div>
+          <div class="p-4 rounded-xl bg-rose-50 border border-rose-200">
+            <div class="text-xs text-rose-700 font-medium">本次錯題數</div>
+            <div id="summary-wrong" class="text-2xl font-extrabold text-rose-600 mt-1">2</div>
+          </div>
+        </div>
+
+        <div id="summary-wrong-list" class="text-left mb-6 hidden">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">本次答錯單字（已自動加入錯題本）：</h3>
+          <div id="summary-wrong-chips" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-3 justify-center">
+          <button type="button" onclick="exitQuiz()" class="px-5 py-3 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-bold text-sm transition">
+            返回測驗設定
+          </button>
+          <button type="button" onclick="switchTab('mistakes')" class="px-5 py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm shadow-sm transition">
+            前往錯題本立即重練 →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         TAB 2: 錯題本與精熟畢業重練
+    ========================================================== -->
+    <section id="view-mistakes" class="tab-view hidden animate-fade-in">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 mb-6">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-2">
+              <h2 class="text-xl font-extrabold text-slate-900">專屬錯題本與精熟重練</h2>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-700">自動儲存於本機</span>
+            </div>
+            <p class="text-sm text-slate-500 mt-1">在「一鍵錯題重練」中答對單字即標記為精熟畢業並自動移出；答錯則累計錯誤次數。</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="loadSampleMistakes()" class="px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold text-xs sm:text-sm transition">
+              📥 載入範例錯題測試
+            </button>
+            <button type="button" onclick="clearAllMistakes()" class="px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-rose-50 hover:text-rose-700 text-slate-600 font-bold text-xs sm:text-sm transition">
+              🗑️ 清空錯題本
+            </button>
+            <button type="button" onclick="startMistakeRetryQuiz()" class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-xs sm:text-sm shadow-md shadow-rose-200 transition flex items-center gap-2">
+              <span>🔥</span> 一鍵錯題重練 (<span id="retry-btn-count">0</span>)
+            </button>
+          </div>
+        </div>
+
+        <!-- 篩選與排序列 -->
+        <div class="mt-5 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" onclick="setMistakeFilter('all')" data-mlvl="all" class="m-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white transition">全部 (<span id="m-cnt-all">0</span>)</button>
+            <button type="button" onclick="setMistakeFilter(3)" data-mlvl="3" class="m-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Lv.3 (<span id="m-cnt-3">0</span>)</button>
+            <button type="button" onclick="setMistakeFilter(4)" data-mlvl="4" class="m-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Lv.4 (<span id="m-cnt-4">0</span>)</button>
+            <button type="button" onclick="setMistakeFilter(5)" data-mlvl="5" class="m-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Lv.5 (<span id="m-cnt-5">0</span>)</button>
+            <button type="button" onclick="setMistakeFilter(6)" data-mlvl="6" class="m-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Lv.6 (<span id="m-cnt-6">0</span>)</button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <select id="mistake-sort-by" onchange="renderMistakesList()" class="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-bold text-slate-700 focus:outline-none focus:border-indigo-500">
+              <option value="count">依錯誤次數排序</option>
+              <option value="recent">依最近答錯時間排序</option>
+            </select>
+            <select id="mistake-retry-mode" class="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-bold text-slate-700 focus:outline-none focus:border-indigo-500">
+              <option value="en2zh">重練題型：英選中</option>
+              <option value="context_mcq">重練題型：情境選擇題</option>
+              <option value="spelling_cloze">重練題型：文意拼寫填空</option>
+              <option value="zh2en">重練題型：中選英</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div id="mistakes-list-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- =========================================================
+         TAB 3: 相似／易混淆字詞辨析實驗室 (30組 + 75題實戰)
+    ========================================================== -->
+    <section id="view-confusable" class="tab-view hidden animate-fade-in">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+        <div>
+          <h2 class="text-xl font-extrabold text-slate-900">學測高頻相似／易混淆字詞實驗室</h2>
+          <p class="text-sm text-slate-500 mt-0.5">收錄 30 組大考必考形近、音近與義近字群，搭配 75 題情境填空實戰測驗</p>
+        </div>
+        <div class="inline-flex p-1 rounded-xl bg-slate-200/80 self-start">
+          <button type="button" onclick="setConfusableSubView('compare')" id="conf-tab-compare" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-extrabold bg-white text-indigo-700 shadow-sm transition">
+            📖 相似字對照圖鑑 (30組)
+          </button>
+          <button type="button" onclick="setConfusableSubView('practice')" id="conf-tab-practice" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-extrabold text-slate-600 hover:text-slate-900 transition">
+            ✍️ 情境填空實戰 (75題)
+          </button>
+        </div>
+      </div>
+
+      <!-- 子視圖 A: 30 組相似字對照圖鑑 -->
+      <div id="confusable-compare-view" class="space-y-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-col sm:flex-row gap-3 items-center justify-between">
+          <div class="relative w-full sm:w-96">
+            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">🔍</span>
+            <input type="text" id="conf-search-input" oninput="renderConfusableCompareCards()" placeholder="搜尋相似字群（如：conscience、eminent、原則...）" class="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-indigo-500" />
+          </div>
+          <span id="conf-group-count-label" class="text-xs font-bold text-slate-500">顯示全部 30 組易混淆字群</span>
+        </div>
+        <div id="confusable-cards-grid" class="space-y-5"></div>
+      </div>
+
+      <!-- 子視圖 B: 75 題相似字情境填空實戰 -->
+      <div id="confusable-practice-view" class="hidden max-w-3xl mx-auto">
+        <!-- 題數與洗牌工具列 -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 mb-4 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5 text-xs">
+            <span class="font-bold text-slate-600">練習題組：</span>
+            <button type="button" onclick="initConfusableSession(15)" id="conf-set-15" class="conf-set-btn px-3 py-1.5 rounded-lg font-bold bg-indigo-600 text-white transition">精選 15 題</button>
+            <button type="button" onclick="initConfusableSession(30)" id="conf-set-30" class="conf-set-btn px-3 py-1.5 rounded-lg font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">進階 30 題</button>
+            <button type="button" onclick="initConfusableSession(75)" id="conf-set-75" class="conf-set-btn px-3 py-1.5 rounded-lg font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">全部 75 題</button>
+          </div>
+          <div class="text-xs font-bold text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-lg border border-emerald-200">
+            本輪得分：<span id="conf-score-display">0</span> / <span id="conf-answered-display">0</span>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-8">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-5">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 text-xs font-extrabold">形近／義近字陷阱</span>
+              <span id="conf-q-group-tag" class="text-xs font-bold text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-lg">字群</span>
+            </div>
+            <div class="text-sm font-bold text-slate-600 shrink-0">
+              第 <span id="conf-q-idx" class="text-indigo-600">1</span> / <span id="conf-q-total">15</span> 題
+            </div>
+          </div>
+
+          <p id="conf-q-sentence" class="text-base sm:text-lg font-bold text-slate-900 leading-relaxed mb-6"></p>
+
+          <div id="conf-q-options" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+          <div id="conf-q-explanation" class="hidden mt-6 pt-5 border-t border-slate-100 animate-fade-in">
+            <div id="conf-q-status" class="p-3 rounded-xl font-bold text-sm mb-3"></div>
+            <div class="bg-indigo-50/70 border border-indigo-100 rounded-xl p-4 space-y-2">
+              <div class="text-xs font-extrabold text-indigo-800 uppercase tracking-wider">💡 學測考點與字義辨析</div>
+              <p id="conf-q-zh" class="text-xs text-slate-600 font-medium"></p>
+              <p id="conf-q-detail" class="text-sm text-slate-800 leading-relaxed"></p>
+            </div>
+            <div class="flex justify-between items-center mt-5 gap-3">
+              <button type="button" onclick="prevConfusableQuestion()" class="px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs sm:text-sm transition">
+                ← 上一題
+              </button>
+              <button type="button" onclick="nextConfusableQuestion()" class="flex-1 py-2.5 px-5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm transition">
+                下一題情境辨析 →
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         TAB 4: 3–6 級單字庫 & 3D 翻轉字卡 (180 字)
+    ========================================================== -->
+    <section id="view-wordbank" class="tab-view hidden animate-fade-in">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 mb-6">
+        <div class="flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+          <div class="relative flex-1">
+            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">🔍</span>
+            <input type="text" id="wb-search-input" oninput="resetWordBankPageAndRender()" placeholder="搜尋 180 個 3–6 級單字或中文釋義（如：abandon、廢除、abstruse...）" class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100" />
+          </div>
+
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" onclick="setWordBankLevel('all')" data-wblvl="all" class="wb-lvl-btn px-3 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white transition">全部 (180)</button>
+            <button type="button" onclick="setWordBankLevel(3)" data-wblvl="3" class="wb-lvl-btn px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Lv.3 (45)</button>
+            <button type="button" onclick="setWordBankLevel(4)" data-wblvl="4" class="wb-lvl-btn px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Lv.4 (45)</button>
+            <button type="button" onclick="setWordBankLevel(5)" data-wblvl="5" class="wb-lvl-btn px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Lv.5 (45)</button>
+            <button type="button" onclick="setWordBankLevel(6)" data-wblvl="6" class="wb-lvl-btn px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Lv.6 (45)</button>
+          </div>
+
+          <div class="inline-flex p-1 rounded-xl bg-slate-100 self-start md:self-auto">
+            <button type="button" onclick="setWordBankViewMode('list')" id="wb-mode-list" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm transition">
+              📋 列表總覽
+            </button>
+            <button type="button" onclick="setWordBankViewMode('flashcard')" id="wb-mode-flashcard" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">
+              🃏 3D 翻轉字卡
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 列表檢視 + 分頁控制 -->
+      <div id="wb-list-wrapper">
+        <div id="wb-list-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        <div id="wb-pagination-bar" class="mt-6 flex items-center justify-center gap-2"></div>
+      </div>
+
+      <!-- 3D 翻轉字卡檢視 -->
+      <div id="wb-flashcard-container" class="hidden max-w-xl mx-auto">
+        <div class="flex items-center justify-between text-xs font-bold text-slate-500 mb-3 px-1">
+          <span>點擊卡片或按 <kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded">Space</kbd> 翻面，方向鍵切換</span>
+          <span>字卡 <span id="fc-curr" class="text-indigo-600">1</span> / <span id="fc-total">180</span></span>
+        </div>
+
+        <div onclick="flipFlashcard()" class="perspective-1000 w-full h-80 sm:h-96 cursor-pointer select-none">
+          <div id="flashcard-inner" class="relative w-full h-full transition-transform duration-500 transform-style-3d">
+            <!-- 正面 -->
+            <div class="absolute inset-0 backface-hidden bg-white rounded-3xl border-2 border-slate-200 shadow-md p-6 sm:p-8 flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <span id="fc-front-level" class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800">Level 3</span>
+                <button type="button" onclick="event.stopPropagation(); speakCurrentFlashcard();" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-indigo-100 text-slate-700 hover:text-indigo-700 text-xs font-bold transition">
+                  🔊 發音
+                </button>
+              </div>
+              <div class="text-center my-auto">
+                <div id="fc-front-word" class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">abandon</div>
+                <div id="fc-front-pos" class="inline-block mt-3 px-3 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold">v.</div>
+              </div>
+              <div class="text-center text-xs text-slate-400 font-medium">↻ 點擊卡片翻看中文釋義與學測例句</div>
+            </div>
+
+            <!-- 背面 -->
+            <div class="absolute inset-0 backface-hidden rotate-y-180 bg-gradient-to-br from-indigo-600 to-slate-900 text-white rounded-3xl shadow-lg p-6 sm:p-8 flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <span id="fc-back-word" class="text-base font-extrabold text-indigo-200">abandon</span>
+                <button type="button" onclick="event.stopPropagation(); addCurrentFlashcardToMistakes();" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-rose-500 text-white text-xs font-bold transition">
+                  + 加入錯題本
+                </button>
+              </div>
+              <div class="my-auto space-y-3">
+                <div id="fc-back-meaning" class="text-xl sm:text-2xl font-extrabold text-white">放棄；遺棄；拋棄</div>
+                <div class="pt-2 border-t border-white/15">
+                  <p id="fc-back-example" class="text-sm text-slate-100 leading-relaxed"></p>
+                  <p id="fc-back-example-zh" class="text-xs text-indigo-200 mt-1.5"></p>
+                </div>
+              </div>
+              <div class="text-center text-xs text-indigo-300">↻ 點擊翻回正面</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between gap-3 mt-5">
+          <button type="button" onclick="prevFlashcard()" class="flex-1 py-3 px-4 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 font-bold text-sm shadow-sm transition">
+            ← 上一張
+          </button>
+          <button type="button" onclick="shuffleFlashcards()" class="py-3 px-4 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 font-bold text-sm shadow-sm transition" title="隨機洗牌">
+            🔀 洗牌
+          </button>
+          <button type="button" onclick="nextFlashcard()" class="flex-1 py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-sm transition">
+            下一張 →
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="bg-white border-t border-slate-200 py-4 mt-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <div>台灣大學入學考試中心（CEEC）高中英文參考詞彙表 Level 3–6 擴充題庫版（180 核心字 × 30 組相似字 × 75 情境題）</div>
+      <div>快捷鍵：選擇題 <kbd class="px-1.5 py-0.5 bg-slate-100 border border-slate-300 rounded">1</kbd>–<kbd class="px-1.5 py-0.5 bg-slate-100 border border-slate-300 rounded">4</kbd> / 下一題 <kbd class="px-1.5 py-0.5 bg-slate-100 border border-slate-300 rounded">Enter</kbd></div>
+    </div>
+  </footer>
+
+  <!-- =========================================================
+       JavaScript 擴充資料庫 (180 單字 + 30 組相似字 + 75 情境題)
+  ========================================================== -->
+  <script>
+    // ---------------------------------------------------------
+    // 1. 大考中心 Level 3 - Level 6 擴充高頻單字庫 (共 180 字，每級 45 字)
+    //    格式：[word, level, pos, zh, sentenceWithBlank, sentenceZh]
+    // ---------------------------------------------------------
+    const RAW_VOCAB_DATA = [
+      // ==================== LEVEL 3 (45 words) ====================
+      ["abandon", 3, "v.", "放棄；遺棄；拋棄", "Due to the severe snowstorm, the climbers had to ___ their attempt to reach the summit.", "由於暴風雪肆虐，登山者不得不放棄攻頂的嘗試。"],
+      ["absorb", 3, "v.", "吸收；使專注", "Plants ___ carbon dioxide from the air and release oxygen during photosynthesis.", "植物在光合作用期間會從空氣中吸收二氧化碳並釋放氧氣。"],
+      ["accomplish", 3, "v.", "完成；達成；實現", "With careful planning and teamwork, our club managed to ___ all its goals this semester.", "透過周詳的計畫與團隊合作，我們社團這學期成功達成了所有目標。"],
+      ["accurate", 3, "adj.", "準確的；精確的", "Journalists must double-check their sources to ensure that every report is ___ and fair.", "記者必須再三查證消息來源，以確保每篇報導都準確且公正。"],
+      ["achieve", 3, "v.", "達成；獲得（成就）", "She worked tirelessly for years to ___ her dream of becoming a professional pianist.", "她多年來孜孜不倦地努力，終於實現成為職業鋼琴家的夢想。"],
+      ["adapt", 3, "v.", "適應；改編", "It took the exchange student several weeks to ___ to the humid weather in Taiwan.", "這位交換學生花了幾週才適應台灣潮濕的天氣。"],
+      ["adequate", 3, "adj.", "足夠的；適當的", "Getting ___ sleep before the exam is far more effective than staying up all night cramming.", "考前獲得充足的睡眠遠比熬夜死背有效得多。"],
+      ["admire", 3, "v.", "欽佩；讚賞；欣賞", "Tourists from around the world visit Taroko Gorge to ___ its breathtaking marble cliffs.", "來自世界各地的遊客造訪太魯閣峽谷，欣賞令人屏息的大理石峭壁。"],
+      ["admit", 3, "v.", "承認；准許進入", "He was brave enough to ___ his mistake and apologize to the entire team.", "他鼓起勇氣承認錯誤並向整個團隊道歉。"],
+      ["afford", 3, "v.", "負擔得起；提供", "Because rent in the city center is too high, many young workers cannot ___ to live there.", "由於市中心租金過高，許多年輕上班族負擔不起住在那裡。"],
+      ["annual", 3, "adj.", "每年的；年度的", "The school's ___ sports day attracts hundreds of parents and alumni every November.", "學校每年十一月舉辦的年度運動會都吸引數百名家長與校友參加。"],
+      ["anxious", 3, "adj.", "焦慮的；渴望的", "Many high school seniors feel ___ as the General Scholastic Ability Test approaches.", "隨著學測逼近，許多高三學生都感到焦慮不安。"],
+      ["apparent", 3, "adj.", "明顯的；顯而易見的", "It soon became ___ that the two sides would not reach an agreement before midnight.", "很快就可以明顯看出，雙方在午夜前無法達成協議。"],
+      ["approach", 3, "v./n.", "接近；處理方法", "Our school has adopted an innovative ___ to teaching environmental sustainability.", "我們學校採取了一種創新的方法來教導環境永續發展。"],
+      ["appropriate", 3, "adj.", "適當的；合宜的", "Please wear ___ attire when attending a formal college admission interview.", "參加正式的大學入學面試時，請穿著合宜的服裝。"],
+      ["approve", 3, "v.", "贊成；批准；核准", "The city council finally voted to ___ the budget for building three new public libraries.", "市議會最終投票批准了興建三座新公共圖書館的預算。"],
+      ["arrange", 3, "v.", "安排；整理；籌備", "The travel agency helped us ___ all our flights and hotel accommodations in Japan.", "旅行社幫我們安排了在日本的所有航班與飯店住宿。"],
+      ["artificial", 3, "adj.", "人工的；人造的；虛假的", "Many consumers prefer natural fruit juices over drinks containing ___ flavors and colors.", "許多消費者偏好天然果汁，而非含有人工香料和色素的飲料。"],
+      ["ashamed", 3, "adj.", "羞愧的；慚愧的", "He felt deeply ___ of having lied to his parents about his test scores.", "他對自己向父母謊報考試成績感到深深羞愧。"],
+      ["aspect", 3, "n.", "方面；層面；外觀", "Time management is a crucial ___ of preparing effectively for major entrance exams.", "時間管理是有效準備大型入學考試的關鍵層面。"],
+      ["assign", 3, "v.", "指派；分派（作業/任務）", "The literature teacher decided to ___ two classic short stories for weekend reading.", "文學老師決定指派兩篇經典短篇小說作為週末閱讀作業。"],
+      ["assist", 3, "v.", "協助；幫助", "Student volunteers stood at the entrance to ___ elderly visitors with registration.", "學生志工站在入口處協助年長訪客辦理報到。"],
+      ["associate", 3, "v.", "聯想；交往；關聯", "Most people immediately ___ the smell of roasted turkey with Thanksgiving celebrations.", "大多數人會立刻將烤火雞的香氣與感恩節慶祝活動聯想在一起。"],
+      ["assume", 3, "v.", "假定；以為；承擔", "We should never ___ that someone is guilty without concrete evidence.", "在沒有確鑿證據的情況下，我們絕不應該假定某人有罪。"],
+      ["assure", 3, "v.", "向…保證；使確信", "The technician tried to ___ the customers that their personal data was completely safe.", "技術人員試圖向顧客保證他們的個人資料完全安全。"],
+      ["atmosphere", 3, "n.", "氣氛；大氣層", "The cozy café with soft jazz music creates a relaxing ___ for reading and studying.", "這間播放輕柔爵士樂的舒適咖啡館營造出適合閱讀和讀書的放鬆氣氛。"],
+      ["attach", 3, "v.", "附上；貼上；依戀", "Don't forget to ___ your resume and cover letter before sending the job application email.", "寄出求職信前，別忘了附上你的履歷與自薦信。"],
+      ["attempt", 3, "v./n.", "嘗試；企圖", "In a bold ___ to break the world record, the sprinter pushed himself to the limit.", "為了大膽嘗試打破世界紀錄，這位短跑選手將自己推向極限。"],
+      ["attitude", 3, "n.", "態度；看法", "Maintaining a positive ___ helps students overcome setbacks during exam preparation.", "保持正向的態度有助於學生克服備考期間的挫折。"],
+      ["attract", 3, "v.", "吸引；引起（注意）", "The night market's famous oyster omelets ___ thousands of food lovers every weekend.", "夜市著名的蚵仔煎每個週末都吸引成千上萬的美食愛好者。"],
+      ["available", 3, "adj.", "可獲得的；有空的", "Free Wi-Fi is now ___ in almost every public library and MRT station in the city.", "現在市內幾乎每座公共圖書館與捷運站都提供免費無線網路。"],
+      ["average", 3, "adj./n.", "平均的；一般的；平均數", "On ___, high school students spend about seven hours a day sleeping on weekdays.", "平均而言，高中生平日每天花大約七小時睡覺。"],
+      ["avoid", 3, "v.", "避免；避開", "Drivers are advised to take alternate routes to ___ heavy traffic during rush hour.", "建議駕駛人在尖峰時段改走替代道路以避開擁擠車潮。"],
+      ["aware", 3, "adj.", "察覺的；意識到的", "Young people are becoming increasingly ___ of the impact of fast fashion on the planet.", "年輕人越來越意識到快時尚對地球造成的衝擊。"],
+      ["awkward", 3, "adj.", "尷尬的；笨拙的", "There was an ___ silence in the room after he accidentally spilled coffee on the host's rug.", "在他不小心把咖啡灑在主人地毯上後，房間裡陷入一陣尷尬的沉默。"],
+      ["balance", 3, "n./v.", "平衡；均衡；餘額", "Striking a healthy ___ between academic study and extracurricular activities is essential.", "在學業與課外活動之間取得健康的平衡至關重要。"],
+      ["barrier", 3, "n.", "障礙；隔閡；柵欄", "Translation apps have helped break down the language ___ between international travelers.", "翻譯應用程式有助於打破國際旅客之間的語言隔閡。"],
+      ["behavior", 3, "n.", "行為；舉止", "Researchers observed the social ___ of wild dolphins off the eastern coast of Taiwan.", "研究人員在台灣東海岸外海觀察野生海豚的社交行為。"],
+      ["benefit", 3, "n./v.", "益處；好處；受益於", "Regular aerobic exercise brings numerous ___ to both physical and mental well-being.", "規律的有氧運動對身心健康都能帶來許多益處。"],
+      ["blame", 3, "v./n.", "責怪；歸咎於", "Instead of trying to ___ others for the failure, we should focus on finding a solution.", "與其試圖把失敗歸咎於他人，我們應該專注於尋找解決方案。"],
+      ["brief", 3, "adj.", "簡短的；短暫的", "The principal made a ___ announcement before the morning assembly concluded.", "校長在朝會結束前發表了一則簡短的公告。"],
+      ["brilliant", 3, "adj.", "傑出的；聰穎的；燦爛的", "The young scientist came up with a ___ method for filtering microplastics from tap water.", "這位年輕科學家想出了一種從自來水中過濾微塑膠的絕妙方法。"],
+      ["broadcast", 3, "v./n.", "廣播；播送", "The championship baseball game will be ___ live on national television tonight.", "這場冠軍棒球賽今晚將在全國電視台現場直播。"],
+      ["budget", 3, "n./v.", "預算；編列預算", "By cooking meals at home, college students can easily stick to a tight monthly ___.", "透過在家自己煮飯，大學生可以輕鬆守住緊縮的每月預算。"],
+      ["burden", 3, "n./v.", "負擔；重擔", "Scholarships help relieve the financial ___ on students from low-income families.", "獎學金有助於減輕低收入家庭學生的經濟負擔。"],
+
+      // ==================== LEVEL 4 (45 words) ====================
+      ["abundant", 4, "adj.", "豐富的；充裕的", "Taiwan is blessed with ___ natural beauty, ranging from towering peaks to coral reefs.", "台灣擁有豐富的自然美景，從高聳山峰到珊瑚礁應有盡有。"],
+      ["accelerate", 4, "v.", "加速；促進", "The pandemic helped ___ the global shift toward remote work and digital learning.", "疫情加速了全球向遠距工作與數位學習的轉型。"],
+      ["accommodate", 4, "v.", "容納；提供住宿；順應", "The newly built auditorium can ___ up to eight hundred students and faculty members.", "新建的禮堂最多可容納八百名師生。"],
+      ["accompany", 4, "v.", "陪伴；伴隨；伴奏", "Children under twelve must be ___ by an adult when entering the museum.", "十二歲以下兒童進入博物館時必須有成人陪同。"],
+      ["accumulate", 4, "v.", "累積；積聚", "If you read ten English articles a week, you will gradually ___ a vast vocabulary.", "如果你每週閱讀十篇英文文章，你將會逐漸累積龐大的詞彙量。"],
+      ["accuse", 4, "v.", "控告；指責", "The rival company was ___ of copying the patented smartphone camera design.", "競爭對手公司被指控抄襲了獲得專利的智慧型手機相機設計。"],
+      ["acknowledge", 4, "v.", "承認；致謝；確認收到", "The author ___ the support of her family and mentors in the preface of her novel.", "作者在小說序言中感謝家人與導師的支持。"],
+      ["acquire", 4, "v.", "獲得；習得（技能/知識）", "Immersion in an English-speaking environment helps learners ___ natural speaking fluency.", "沉浸在英語環境中有助於學習者習得自然的口說流利度。"],
+      ["adjust", 4, "v.", "調整；適應", "You can ___ the brightness of your monitor to reduce eye strain when reading at night.", "你可以調整螢幕亮度以減少夜間閱讀時的眼睛疲勞。"],
+      ["administration", 4, "n.", "管理；行政部門；政府", "The university ___ announced new scholarship programs for international students.", "大學行政部門宣布了針對國際學生的新獎學金計畫。"],
+      ["adolescent", 4, "n./adj.", "青少年；青春期的", "Adequate nutrition and physical activity are vital for healthy ___ brain development.", "充足的營養與體能活動對青少年大腦的健康發育至關重要。"],
+      ["advocate", 4, "v./n.", "提倡；擁護；倡導者", "Environmental groups strongly ___ the transition from fossil fuels to renewable energy.", "環保團體強烈提倡從化石燃料轉型為再生能源。"],
+      ["affection", 4, "n.", "喜愛；感情；鍾愛", "Grandparents often show deep ___ for their grandchildren through home-cooked meals.", "祖父母經常透過家常菜表達對孫子女深厚的疼愛。"],
+      ["aggressive", 4, "adj.", "好鬥的；積極進取的", "Some stray dogs become ___ only when they feel cornered or threatened.", "有些流浪狗只有在感到走投無路或受威脅時才會變得具攻擊性。"],
+      ["alert", 4, "adj./v./n.", "警覺的；提醒；警報", "Drinking a cup of green tea in the morning helps me stay mentally ___ during class.", "早上喝一杯綠茶有助於我在上課時保持頭腦清醒警覺。"],
+      ["alternative", 4, "n./adj.", "替代方案；另類的", "Solar and wind power are clean ___ to traditional coal-fired power plants.", "太陽能與風力發電是取代傳統燃煤電廠的潔淨替代方案。"],
+      ["amateur", 4, "n./adj.", "業餘愛好者；業餘的", "Although he is only an ___ photographer, his landscape shots look truly professional.", "雖然他只是業餘攝影師，但他的風景照看起來非常專業。"],
+      ["ambition", 4, "n.", "抱負；野心；志向", "Driven by her ___ to become a surgeon, she studied biology and chemistry diligently.", "在成為外科醫生的抱負驅使下，她勤奮研讀生物與化學。"],
+      ["analyze", 4, "v.", "分析；解析", "Scientists ___ ice core samples from Antarctica to study ancient climate patterns.", "科學家分析來自南極洲的冰芯樣本，以研究遠古氣候模式。"],
+      ["ancestor", 4, "n.", "祖先；祖宗", "During the Tomb Sweeping Festival, families gather to honor and remember their ___.", "清明節期間，家家戶戶聚在一起祭拜並緬懷祖先。"],
+      ["anniversary", 4, "n.", "週年紀念日", "My parents celebrated their twentieth wedding ___ with a family trip to Hualien.", "我父母以一趟花蓮家庭旅行慶祝他們結婚二十週年紀念日。"],
+      ["anticipate", 4, "v.", "預期；預料；期待", "Economists ___ that consumer spending will steadily recover in the second half of the year.", "經濟學家預期下半年消費支出將會穩步復甦。"],
+      ["apologize", 4, "v.", "道歉；賠罪", "The airline issued a formal statement to ___ for the six-hour flight delay.", "該航空公司發表正式聲明，為航班延誤六小時致歉。"],
+      ["appeal", 4, "v./n.", "吸引；呼籲；上訴", "The colorful illustrations in the storybook ___ strongly to young children.", "故事書中色彩繽紛的插畫深深吸引幼童。"],
+      ["appetite", 4, "n.", "食慾；胃口；強烈慾望", "After hiking up Yangmingshan all morning, everyone had a huge ___ for lunch.", "爬了一整個早上的陽明山後，每個人午餐都胃口大開。"],
+      ["applaud", 4, "v.", "鼓掌；稱讚", "The audience stood up to ___ the young violinist at the end of her solo performance.", "獨奏結束時，觀眾全體起立為這位年輕小提琴家鼓掌喝采。"],
+      ["appoint", 4, "v.", "任命；指派；約定", "The committee decided to ___ Dr. Lin as the new director of the research institute.", "委員會決定任命林博士為該研究所的新任所長。"],
+      ["appreciate", 4, "v.", "感激；欣賞；理解", "I truly ___ your willingness to proofread my English essay on such short notice.", "我非常感激你願意在這麼短的通知時間內幫我潤飾英文作文。"],
+      ["architecture", 4, "n.", "建築學；建築風格", "Tainan is famous for its blend of traditional temple ___ and historic colonial buildings.", "台南以融合傳統廟宇建築與歷史古蹟建築而聞名。"],
+      ["arise", 4, "v.", "出現；發生（問題/機會）", "Unexpected technical issues may ___ when launching a new software update.", "推出新軟體更新時可能會出現意想不到的技術問題。"],
+      ["arouse", 4, "v.", "喚起；激起（好奇/懷疑）", "The mysterious locked box found in the attic ___ everyone's curiosity.", "在閣樓發現的神秘上鎖盒子激起了每個人的好奇心。"],
+      ["arrogant", 4, "adj.", "傲慢的；自大的", "Despite his impressive achievements, the champion remains humble and never acts ___.", "儘管成就斐然，這位冠軍依然保持謙遜，從不表現得傲慢自大。"],
+      ["assemble", 4, "v.", "集合；組裝；裝配", "It took us nearly two hours to ___ the bookshelf following the instruction manual.", "我們按照說明書花了將近兩小時才把書架組裝好。"],
+      ["assess", 4, "v.", "評估；評定", "Teachers use both quizzes and oral presentations to ___ students' language proficiency.", "老師同時使用隨堂測驗與口頭報告來評估學生的語言能力。"],
+      ["asset", 4, "n.", "資產；優點；寶貴的人事物", "Fluency in multiple languages is a valuable ___ in today's interconnected job market.", "流利掌握多種語言在當今緊密相連的就業市場中是一項寶貴的資產。"],
+      ["astonish", 4, "v.", "使驚訝；使震驚", "The magician's ability to make a grand piano vanish ___ the entire audience.", "魔術師讓一架平台鋼琴消失的本領令全場觀眾驚嘆不已。"],
+      ["attain", 4, "v.", "達到；獲得（目標/水準）", "Only through years of disciplined practice can an athlete ___ Olympic-level performance.", "運動員唯有透過多年嚴謹的訓練，才能達到奧運水準的表現。"],
+      ["attribute", 4, "v./n.", "把…歸因於；特質", "The coach ___ the team's championship victory to mutual trust and relentless effort.", "教練將球隊奪冠歸功於彼此的信任與不懈的努力。"],
+      ["capacity", 4, "n.", "容量；能力；身分", "The Taipei Dome has a seating ___ of over forty thousand spectators.", "臺北大巨蛋擁有超過四萬名觀眾的座位容量。"],
+      ["colleague", 4, "n.", "同事；同僚", "She collaborated closely with her ___ to complete the international market report.", "她與同事密切合作完成了這份國際市場報告。"],
+      ["commit", 4, "v.", "承諾；致力於；犯（罪/錯）", "Both nations pledged to ___ more funding to protecting endangered marine habitats.", "兩國承諾投入更多資金保護瀕危的海洋棲息地。"],
+      ["comprehensive", 4, "adj.", "全面的；綜合性的", "This guidebook provides a ___ introduction to Taiwan's indigenous cultures and festivals.", "這本指南對台灣原住民族文化與祭典提供了全面的介紹。"],
+      ["consequence", 4, "n.", "結果；後果；重要性", "Ignoring climate warnings could lead to irreversible ___ for future generations.", "忽視氣候警告可能會對後代子孫造成不可逆轉的後果。"],
+      ["consistent", 4, "adj.", "一致的；始終如一的", "___ daily review is far more effective than cramming once a week.", "每天持之以恆的複習遠比每週臨時抱佛腳一次有效得多。"],
+      ["contribute", 4, "v.", "貢獻；投稿；促成", "Exhaust fumes from heavy traffic ___ significantly to urban air pollution.", "繁忙交通排出的廢氣是造成都市空氣污染的重要原因。"],
+
+      // ==================== LEVEL 5 (45 words) ====================
+      ["abolish", 5, "v.", "廢除；廢止（制度/法律）", "Many countries have passed laws to ___ the use of single-use plastic bags in supermarkets.", "許多國家已通過法律，廢除超市使用一次性塑膠袋。"],
+      ["abrupt", 5, "adj.", "突然的；唐突的；陡峭的", "An ___ change in mountain weather forced the hikers to turn back early.", "山區天氣的驟變迫使健行者提早折返。"],
+      ["abstract", 5, "adj./n.", "抽象的；摘要", "Young children often find ___ concepts like justice and freedom difficult to grasp.", "幼童往往覺得正義與自由等抽象概念難以理解。"],
+      ["absurd", 5, "adj.", "荒謬的；可笑的", "It would be ___ to expect fluency in a foreign language without ever practicing speaking.", "從不練習口說卻期待能流利使用外語，這簡直是荒謬的。"],
+      ["abuse", 5, "v./n.", "濫用；虐待", "Authorities launched a campaign to prevent the ___ of prescription painkillers.", "當局發起了一項運動，以防止處方止痛藥的濫用。"],
+      ["academic", 5, "adj.", "學術的；學業的", "Students must maintain a high ___ standard to qualify for the honors program.", "學生必須維持高水準的學業表現才有資格進入榮譽學程。"],
+      ["accessible", 5, "adj.", "易接近的；可使用的；無障礙的", "Ramps and elevators make the new library fully ___ to visitors in wheelchairs.", "坡道與電梯使這座新圖書館對輪椅訪客完全無障礙且方便進出。"],
+      ["acclaim", 5, "n./v.", "讚譽；喝采；稱讚", "The Taiwanese director's latest film won widespread international ___ at film festivals.", "這位台灣導演的最新電影在各大影展贏得廣泛的國際讚譽。"],
+      ["accomplishment", 5, "n.", "成就；完成；才藝", "Publishing a research paper while still in high school is a remarkable ___.", "在高中時期就發表研究論文是一項非凡的成就。"],
+      ["accountability", 5, "n.", "問責制；責任感", "Public transparency is essential for ensuring ___ among government officials.", "公開透明對於確保政府官員的問責制至關重要。"],
+      ["accuracy", 5, "n.", "準確性；精確度", "Automated spell-checkers improve the ___ of written documents, though human review is still needed.", "自動拼字檢查器提高了書面文件的準確性，但仍需要人工審閱。"],
+      ["accusation", 5, "n.", "指控；控告", "The athlete strongly denied the ___ that he had used banned performance-enhancing substances.", "該運動員強烈否認他使用違禁興奮劑的指控。"],
+      ["accustomed", 5, "adj.", "習慣於…的", "After living in Taipei for five years, she grew ___ to taking the MRT everywhere.", "在台北住了五年後，她逐漸習慣到哪裡都搭捷運。"],
+      ["acquaintance", 5, "n.", "熟人；相識", "He is not a close friend of mine, just a casual ___ from my summer internship.", "他不是我的密友，只是我暑期實習時認識的點頭之交。"],
+      ["acquisition", 5, "n.", "獲得；習得；收購", "Reading extensively plays a pivotal role in second-language vocabulary ___.", "廣泛閱讀在第二語言詞彙習得中扮演關鍵角色。"],
+      ["acute", 5, "adj.", "敏銳的；急性的；嚴重的", "Dogs have an ___ sense of smell that enables them to detect missing hikers.", "狗擁有敏銳的嗅覺，使牠們能夠搜尋失蹤的健行者。"],
+      ["addiction", 5, "n.", "上癮；沉溺", "Excessive smartphone ___ among teenagers has become a growing concern for parents.", "青少年過度沉迷智慧型手機已成為家長日益擔憂的問題。"],
+      ["adhere", 5, "v.", "遵守；黏附；堅持", "All laboratory staff must strictly ___ to safety protocols when handling chemicals.", "所有實驗室人員在處理化學品時都必須嚴格遵守安全規範。"],
+      ["adjacent", 5, "adj.", "鄰近的；毗連的", "Our hotel room was ___ to the swimming pool, giving us a wonderful view.", "我們的飯店房間就在游泳池旁邊，讓我們享有絕佳視野。"],
+      ["admission", 5, "n.", "准許進入；入學許可；入場費", "Competition for ___ to top medical schools grows fiercer every single year.", "進入頂尖醫學院的入學競爭一年比一年激烈。"],
+      ["adverse", 5, "adj.", "不利的；有害的；逆向的", "Prolonged exposure to loud noise can have an ___ effect on human hearing.", "長期暴露在巨大噪音中可能對人類聽力產生不利影響。"],
+      ["aesthetic", 5, "adj.", "美學的；審美的", "The museum's minimalist design reflects a refined Japanese ___ sensibility.", "這座博物館的極簡設計反映出精緻的日式美學品味。"],
+      ["affectionate", 5, "adj.", "深情的；充滿愛意的", "Golden retrievers are famous for their gentle and ___ nature toward children.", "黃金獵犬以對兒童溫和且充滿愛意的天性而聞名。"],
+      ["affiliate", 5, "v./n.", "使隸屬於；附屬機構", "The local hospital is ___ with the national university's medical college.", "這家當地醫院隸屬於國立大學醫學院。"],
+      ["affluent", 5, "adj.", "富裕的；富足的", "Residents in ___ neighborhoods often donate generously to community charity drives.", "富裕社區的居民經常慷慨捐款支持社區慈善募捐活動。"],
+      ["agenda", 5, "n.", "議程；待辦事項", "Climate change adaptation was placed at the top of the international summit's ___.", "氣候變遷調適被列為這場國際峰會議程的首要議題。"],
+      ["aggravate", 5, "v.", "使惡化；加劇；激怒", "Scratching a mosquito bite will only ___ the itching and risk skin infection.", "抓撓蚊子叮咬處只會加劇搔癢並增加皮膚感染的風險。"],
+      ["agony", 5, "n.", "極度痛苦；煎熬", "The injured runner lay on the track in ___ before the medical team arrived.", "受傷的跑者在醫療團隊抵達前痛苦地躺在跑道上。"],
+      ["alienate", 5, "v.", "疏遠；使格格不入", "Arrogant remarks can easily ___ coworkers and damage team morale.", "傲慢的言論很容易疏遠同事並損害團隊士氣。"],
+      ["allege", 5, "v.", "聲稱；斷言（未經證實）", "The report ___ that the factory dumped untreated wastewater into the river.", "該報導聲稱這家工廠將未經處理的廢水排入河中。"],
+      ["alleviate", 5, "v.", "減輕；緩和（痛苦/問題）", "Expanding bus lanes and bike paths helps ___ traffic congestion during rush hour.", "增設公車專用道與自行車道有助於緩和尖峰時段的交通壅塞。"],
+      ["alliance", 5, "n.", "聯盟；同盟", "Several tech startups formed a strategic ___ to develop next-generation green batteries.", "幾家科技新創公司組成策略聯盟，共同開發下一代綠色電池。"],
+      ["allocate", 5, "v.", "分配；撥出（資金/時間）", "Students should ___ sufficient time each week for reviewing past exam mistakes.", "學生每週應該撥出充足的時間來複習過去的考題錯誤。"],
+      ["ambiguous", 5, "adj.", "模稜兩可的；含糊不清的", "Because the essay prompt was somewhat ___, students interpreted it in different ways.", "由於作文題目有些模稜兩可，學生們以不同的方式解讀它。"],
+      ["authentic", 5, "adj.", "真實的；道地的；正宗的", "Visitors flock to Tainan to savor ___ local delicacies passed down for generations.", "遊客湧入台南品嚐代代相傳的道地在地美食。"],
+      ["cognitive", 5, "adj.", "認知的；認識的", "Learning to play a musical instrument stimulates ___ development in young minds.", "學習演奏樂器能刺激年輕心智的認知發展。"],
+      ["compatible", 5, "adj.", "相容的；合得來的", "Check whether the new charging cable is ___ with your tablet before purchasing.", "購買前請確認這條新充電線是否與你的平板電腦相容。"],
+      ["complement", 5, "v./n.", "補充；使完美；互補物", "The tanginess of fresh lemon juice perfectly ___ the richness of grilled salmon.", "新鮮檸檬汁的酸爽與烤鮭魚的濃郁完美互補。"],
+      ["controversial", 5, "adj.", "有爭議的", "The proposal to ban smartphones on campus sparked a ___ debate among students.", "禁止在校園內使用智慧型手機的提案在學生之間引發了激烈的爭議。"],
+      ["deteriorate", 5, "v.", "惡化；變壞", "Air quality tends to ___ during winter when stagnant air traps pollutants.", "冬季空氣停滯鎖住污染物時，空氣品質往往會惡化。"],
+      ["diminish", 5, "v.", "減少；縮小；貶低", "Heavy rain did not ___ the fans' enthusiasm at the outdoor music festival.", "大雨並未減少戶外音樂節樂迷們的熱情。"],
+      ["fluctuate", 5, "v.", "波動；起伏不定", "Vegetable prices often ___ sharply after a major typhoon hits agricultural regions.", "強颱襲擊農業區後，蔬菜價格經常劇烈波動。"],
+      ["inevitable", 5, "adj.", "不可避免的；必然發生的", "With rapid advances in AI, shifts in traditional career paths are virtually ___.", "隨著人工智慧快速進步，傳統職涯路徑的轉變幾乎是不可避免的。"],
+      ["sustainable", 5, "adj.", "永續的；可持續的", "___ tourism aims to protect local ecosystems while supporting community livelihoods.", "永續觀光旨在保護當地生態系統，同時支持社區生計。"],
+      ["vulnerable", 5, "adj.", "脆弱的；易受傷害的", "Coastal wetlands are especially ___ to rising sea levels and extreme storms.", "沿海濕地特別容易受到海平面上升與極端風暴的傷害。"],
+
+      // ==================== LEVEL 6 (45 words) ====================
+      ["abbreviate", 6, "v.", "縮寫；縮短", "In academic writing, 'United Nations' is commonly ___ as 'UN' after its first mention.", "在學術寫作中，首次提及「United Nations」後，通常會縮寫為「UN」。"],
+      ["abdicate", 6, "v.", "退位；放棄（權力/責任）", "The aging monarch decided to ___ the throne in favor of his eldest daughter.", "年邁的君主決定退位，將王位傳給長女。"],
+      ["abhor", 6, "v.", "憎惡；痛恨", "True animal lovers ___ any form of cruelty or neglect toward pets.", "真正愛護動物的人痛恨任何形式對寵物的殘忍或疏忽。"],
+      ["abide", 6, "v.", "遵守（規則）；忍受", "All tournament participants must ___ by the official rules set by the organizers.", "所有錦標賽參賽者都必須遵守主辦單位制定的官方規則。"],
+      ["abject", 6, "adj.", "悲慘的；極度的；卑屈的", "Charities are working tirelessly to lift millions of families out of ___ poverty.", "慈善機構正不懈努力，使數百萬家庭擺脫赤貧。"],
+      ["abnormal", 6, "adj.", "反常的；異常的", "An ___ spike in ocean surface temperatures often signals an approaching El Niño event.", "海洋表面溫度出現異常飆升，通常預示著聖嬰現象即將來臨。"],
+      ["aboriginal", 6, "adj./n.", "原住民的；土著的", "Exhibits at the museum celebrate the art, music, and weaving traditions of ___ tribes.", "博物館的展覽頌揚原住民族群的藝術、音樂與編織傳統。"],
+      ["abortive", 6, "adj.", "失敗的；流產的；無果的", "After two ___ attempts to cross the icy strait, the expedition waited for spring.", "在兩次橫渡冰封海峽的嘗試均告失敗後，探險隊決定等待春天到來。"],
+      ["abound", 6, "v.", "大量存在；充滿", "Opportunities for marine biologists ___ along Taiwan's diverse coral coastlines.", "台灣多樣化的珊瑚海岸線為海洋生物學家提供了豐富的機會。"],
+      ["abrasive", 6, "adj.", "粗暴的；磨損性的", "His ___ tone during the meeting alienated several potential business partners.", "他在會議中粗暴生硬的語氣疏遠了好幾位潛在的商業夥伴。"],
+      ["abreast", 6, "adv./adj.", "並排；與…並駕齊驅", "Reading reputable science journals helps researchers stay ___ of the latest discoveries.", "閱讀具公信力的科學期刊有助於研究人員緊跟最新發現的步伐。"],
+      ["abridge", 6, "v.", "刪節；縮短（書籍/權利）", "The publisher released an ___ edition of the classic novel tailored for high school readers.", "出版社發行了專為高中讀者量身打造的經典小說節錄版。"],
+      ["abrogate", 6, "v.", "廢除；取消（條約/法律）", "The new parliament voted to ___ the outdated censorship law immediately.", "新國會投票決定立即廢除這項過時的審查法。"],
+      ["abscond", 6, "v.", "潛逃；捲款逃走", "The corrupt executive attempted to ___ with millions of dollars in company funds.", "這名貪腐的高階主管企圖捲走數百萬美元的公司資金潛逃。"],
+      ["absolve", 6, "v.", "宣告無罪；免除（責任）", "New DNA evidence finally ___ the wrongly convicted man after ten years in prison.", "新的 DNA 證據終於在十年牢獄後宣告這名蒙冤入獄的男子無罪。"],
+      ["abstain", 6, "v.", "戒除；棄權（投票）", "Three committee members chose to ___ from voting on the controversial amendment.", "三名委員會成員選擇在該項具爭議修正案的投票中棄權。"],
+      ["abstemious", 6, "adj.", "有節制的；飲食儉省的", "Leading an ___ lifestyle with simple meals and daily walks contributed to his longevity.", "過著飲食清淡節制、每日散步的生活有助於他長壽。"],
+      ["abstruse", 6, "adj.", "深奧的；難懂的", "Quantum mechanics can seem ___ to beginners without a solid background in physics.", "對於沒有紮實物理背景的初學者來說，量子力學可能顯得深奧難懂。"],
+      ["abyss", 6, "n.", "深淵；無底洞", "Peer over the edge of the canyon and you will see a dizzying ___ shrouded in mist.", "往峽谷邊緣窺探，你會看到一個籠罩在薄霧中、令人目眩的深淵。"],
+      ["accede", 6, "v.", "同意；應允；就任", "Under mounting public pressure, the board finally agreed to ___ to the workers' demands.", "在日益高漲的公眾壓力下，董事會最終同意答應勞工的要求。"],
+      ["accentuate", 6, "v.", "強調；突顯", "The dark wooden frame helps ___ the vibrant colors of the oil painting.", "深色木框有助於突顯這幅油畫鮮豔的色彩。"],
+      ["accolade", 6, "n.", "榮譽；讚美；獎項", "Her groundbreaking vaccine research earned her the highest ___ in the medical community.", "她開創性的疫苗研究為她贏得了醫學界的最高榮譽。"],
+      ["accomplice", 6, "n.", "共犯；同謀", "Police arrested both the bank robber and his ___ who drove the getaway car.", "警方逮捕了銀行搶匪以及駕駛接應車輛的共犯。"],
+      ["accord", 6, "n./v.", "協議；一致；符合", "Representatives from over 190 nations signed a historic climate ___ to curb emissions.", "來自超過 190 個國家的代表簽署了一項歷史性的氣候協議以抑制碳排放。"],
+      ["accost", 6, "v.", "上前搭訕；糾纏", "Tourists near the train station were frequently ___ by aggressive street vendors.", "火車站附近的遊客經常被纏人的街頭小販上前搭訕推銷。"],
+      ["accredit", 6, "v.", "正式認可；授權；歸功於", "All medical degree programs must be ___ by the national board of education.", "所有醫學學位課程都必須獲得國家教育委員會的正式認可。"],
+      ["acerbic", 6, "adj.", "尖酸刻薄的；酸澀的", "The theater critic is notorious for his ___ reviews that spare no actor's feelings.", "這位戲劇評論家以尖酸刻薄、毫不留情面的評論而惡名昭彰。"],
+      ["acme", 6, "n.", "頂點；極致；全盛期", "Winning the Nobel Prize marked the ___ of the physicist's illustrious career.", "獲得諾貝爾獎標誌著這位物理學家輝煌職業生涯的巔峰。"],
+      ["acoustics", 6, "n.", "音響效果；聲學", "The newly renovated concert hall is praised for its crystal-clear ___.", "這座新翻修的音樂廳因其清澈透亮的音響效果而備受讚譽。"],
+      ["acquiesce", 6, "v.", "默許；勉強同意", "Although he had reservations about the plan, he reluctantly ___ to avoid conflict.", "雖然他對該計畫有所保留，但為了避免衝突還是勉強默許了。"],
+      ["acquit", 6, "v.", "宣判無罪；表現", "The jury voted unanimously to ___ the defendant due to insufficient evidence.", "由於證據不足，陪審團一致投票宣判被告無罪。"],
+      ["acrid", 6, "adj.", "辛辣刺鼻的；尖刻的", "Thick, ___ smoke billowed from the burning warehouse, forcing nearby residents to evacuate.", "濃重刺鼻的煙霧從燃燒的倉庫中滾滾冒出，迫使附近居民撤離。"],
+      ["acrimonious", 6, "adj.", "激烈尖銳的；充滿敵意的", "The debate between the two candidates quickly degenerated into an ___ exchange of insults.", "兩位候選人之間的辯論很快演變成充滿敵意的互相人身攻擊。"],
+      ["adept", 6, "adj.", "熟練的；擅長的", "Having practiced calligraphy for years, she is remarkably ___ at using the ink brush.", "練習書法多年後，她非常擅長運用毛筆。"],
+      ["anonymous", 6, "adj.", "匿名的；無名的", "An ___ benefactor donated twenty million dollars to fund university scholarships.", "一位匿名捐助者捐出兩千萬美元作為大學獎學金基金。"],
+      ["commence", 6, "v.", "開始；著手", "Construction of the new science research wing will ___ early next spring.", "新科學研究大樓的興建工程將於明年初春動工。"],
+      ["complacent", 6, "adj.", "自滿的；得意的（貶義）", "Even with a comfortable lead, the team refused to grow ___ before the final whistle.", "即使大幅領先，球隊在終場哨響前也拒絕變得自滿鬆懈。"],
+      ["conspicuous", 6, "adj.", "顯眼的；引人注目的", "Emergency exit signs are illuminated in bright green so they remain ___ in the dark.", "緊急出口標誌以亮綠色照明，使其在黑暗中依然一目了然。"],
+      ["contemplate", 6, "v.", "沉思；考慮；凝視", "High school seniors often spend months ___ which university major suits them best.", "高三學生經常花好幾個月思考哪個大學科系最適合自己。"],
+      ["cynical", 6, "adj.", "憤世嫉俗的；冷嘲熱諷的", "Rather than growing ___ about society, young volunteers actively work to improve it.", "年輕志工們沒有對社會抱持憤世嫉俗的態度，而是積極努力改善社會。"],
+      ["detrimental", 6, "adj.", "有害的；不利的", "Chronic sleep deprivation is highly ___ to memory consolidation and focus.", "長期睡眠不足對記憶鞏固與專注力極為有害。"],
+      ["discreet", 6, "adj.", "言行謹慎的；低調的", "A trustworthy counselor must be ___ and protect students' confidential stories.", "值得信賴的輔導老師必須言行謹慎，保護學生的機密故事。"],
+      ["elicit", 6, "v.", "引出；探出（反應/資訊）", "The comedian's clever observations about school life ___ laughter from the crowd.", "喜劇演員對校園生活的機智觀察引得全場觀眾大笑。"],
+      ["eradicate", 6, "v.", "根除；消滅", "Global vaccination efforts successfully helped ___ smallpox worldwide.", "全球疫苗接種的努力成功協助在世界各地根除天花。"],
+      ["resilient", 6, "adj.", "有彈性的；能迅速復原的；堅韌的", "___ individuals treat setbacks not as permanent failures, but as lessons for growth.", "堅韌的人不把挫折視為永久的失敗，而是將其當作成長的養分。"]
+    ];
+
+    // 將精簡陣列轉換為完整單字物件
+    const VOCAB_BANK = RAW_VOCAB_DATA.map((item, idx) => ({
+      id: idx + 1,
+      word: item[0],
+      level: item[1],
+      pos: item[2],
+      meaning: item[3],
+      sentence: item[4],
+      sentenceZh: item[5],
+      collocation: `${item[0]} (${item[2]})`
+    }));
+
+    // ---------------------------------------------------------
+    // 2. 30 組經典學測相似／易混淆字詞庫
+    // ---------------------------------------------------------
+    const CONFUSABLE_GROUPS = [
+      { id: "g1", title: "adapt / adopt / adept", tip: "a(適應/改編，adapt to)、o(領養/採納，o像擁抱孩子)、e(adj. 熟練的，be adept at)。", words: [
+        { word: "adapt", level: 3, pos: "v.", meaning: "適應；改編", example: "Animals must adapt to their environment to survive." },
+        { word: "adopt", level: 3, pos: "v.", meaning: "領養；採納（政策/方法）", example: "The school decided to adopt a new grading system." },
+        { word: "adept", level: 6, pos: "adj.", meaning: "熟練的；擅長的", example: "She is adept at solving complex math problems." }
+      ]},
+      { id: "g2", title: "affect / effect", tip: "a 開頭通常是動詞 (Action → Affect 影響)；e 開頭通常是名詞 (End result → Effect 效果/影響)。", words: [
+        { word: "affect", level: 3, pos: "v.", meaning: "影響；感動", example: "Lack of sleep will negatively affect your concentration." },
+        { word: "effect", level: 3, pos: "n.", meaning: "效果；影響；作用", example: "The new policy had an immediate effect on traffic." }
+      ]},
+      { id: "g3", title: "compliment / complement", tip: "中間是 i 的 compliment 是「讚美」（I like you!）；中間是 e 的 complement 是「補充、使完整」（complete）。", words: [
+        { word: "compliment", level: 4, pos: "n./v.", meaning: "讚美；恭維", example: "She received many compliments on her insightful speech." },
+        { word: "complement", level: 5, pos: "v./n.", meaning: "補充；使完美；互補物", example: "Her analytical skills complement his creative ideas." }
+      ]},
+      { id: "g4", title: "perspective / prospective", tip: "per-(穿透看 → 觀點、視角)；pro-(向前看未來 → 未來的、潛在的準學生/買家)。", words: [
+        { word: "perspective", level: 5, pos: "n.", meaning: "觀點；視角；透視", example: "Reading biographies gives us a new perspective on history." },
+        { word: "prospective", level: 6, pos: "adj.", meaning: "未來的；潛在的；預期的", example: "Prospective applicants must submit their forms by Friday." }
+      ]},
+      { id: "g5", title: "principal / principle", tip: "結尾是 pal（朋友）的 principal 是「校長 / 主要的」；結尾是 le（rule 規則）的 principle 是「原則 / 原理」。", words: [
+        { word: "principal", level: 4, pos: "n./adj.", meaning: "校長；主要的；本金", example: "The high school principal delivered a graduation speech." },
+        { word: "principle", level: 4, pos: "n.", meaning: "原則；原理；信條", example: "Honesty is a fundamental principle he never compromises." }
+      ]},
+      { id: "g6", title: "stationary / stationery", tip: "ary 結尾的 stationary 是「靜止不動的」（stand）；ery 結尾的 stationery 是「文具」（letter / paper 都有 e）。", words: [
+        { word: "stationary", level: 4, pos: "adj.", meaning: "靜止的；固定的", example: "The car remained stationary at the red traffic light." },
+        { word: "stationery", level: 5, pos: "n.", meaning: "文具（不可數）", example: "Students bought notebooks and pens at the stationery store." }
+      ]},
+      { id: "g7", title: "conscience / conscious / conscientious", tip: "conscience (n. 良心，內含 science 科學辨是非)；conscious (adj. 有意識的、察覺的)；conscientious (adj. 盡責認真的)。", words: [
+        { word: "conscience", level: 5, pos: "n.", meaning: "良心；道德心", example: "He had a guilty conscience after cheating on the test." },
+        { word: "conscious", level: 4, pos: "adj.", meaning: "有意識的；神志清醒的", example: "Consumers are becoming more conscious of eco-friendly packaging." },
+        { word: "conscientious", level: 6, pos: "adj.", meaning: "盡責的；一絲不苟的", example: "A conscientious student always double-checks every answer." }
+      ]},
+      { id: "g8", title: "eminent / imminent / prominent", tip: "eminent (傑出顯赫的學者)；imminent (迫在眉睫的危機)；prominent (突出的、著名的地標/人物)。", words: [
+        { word: "eminent", level: 5, pos: "adj.", meaning: "傑出的；顯赫的", example: "An eminent professor was invited to give the keynote speech." },
+        { word: "imminent", level: 6, pos: "adj.", meaning: "迫在眉睫的；即將來臨的", example: "Dark clouds warned that a severe storm was imminent." },
+        { word: "prominent", level: 5, pos: "adj.", meaning: "著名的；突出的；顯著的", example: "Taipei 101 is the most prominent landmark in the city." }
+      ]},
+      { id: "g9", title: "eligible / illegible / ineligible", tip: "eligible (有資格的、合格的)；ineligible (無資格的)；illegible (字跡潦草難以辨認的，legible 可讀的加否定 il-)。", words: [
+        { word: "eligible", level: 5, pos: "adj.", meaning: "有資格的；合適的", example: "Citizens aged 18 and above are eligible to vote." },
+        { word: "illegible", level: 6, pos: "adj.", meaning: "字跡潦草難辨的", example: "The doctor's handwriting on the prescription was almost illegible." },
+        { word: "ineligible", level: 6, pos: "adj.", meaning: "無資格的；不合格的", example: "Late applicants are ineligible for the scholarship." }
+      ]},
+      { id: "g10", title: "abroad / aboard / broad / board", tip: "abroad (在國外)；aboard (在船/機/車上)；broad (寬廣的)；board (木板/董事會/登機)。", words: [
+        { word: "abroad", level: 3, pos: "adv.", meaning: "在國外；到海外", example: "She plans to study abroad after graduating from college." },
+        { word: "aboard", level: 3, pos: "adv./prep.", meaning: "在船/飛機/火車上", example: "Welcome aboard Flight 802 bound for Tokyo." },
+        { word: "broad", level: 3, pos: "adj.", meaning: "寬闊的；廣泛的", example: "The tree-lined avenue is broad and bright." },
+        { word: "board", level: 3, pos: "n./v.", meaning: "木板；委員會；登上(交通工具)", example: "Passengers are now boarding at Gate 12." }
+      ]},
+      { id: "g11", title: "assure / ensure / insure", tip: "assure + 人 (向某人保證)；ensure + 事 (確保某事發生)；insure (為…投保保險)。", words: [
+        { word: "assure", level: 3, pos: "v.", meaning: "向…保證；使確信", example: "I can assure you that your secret is safe with me." },
+        { word: "ensure", level: 4, pos: "v.", meaning: "確保；擔保（某事發生）", example: "Please check the locks to ensure the doors are closed." },
+        { word: "insure", level: 4, pos: "v.", meaning: "投保；給…保險", example: "You should insure your luggage before flying overseas." }
+      ]},
+      { id: "g12", title: "cite / site / sight", tip: "cite (引用文獻/舉例，citation)；site (地點/網站，website)；sight (視力/景象，sightseeing)。", words: [
+        { word: "cite", level: 5, pos: "v.", meaning: "引用；引證；舉例", example: "Always cite your sources when writing a research paper." },
+        { word: "site", level: 3, pos: "n.", meaning: "地點；遺址；網站", example: "This ancient temple is a protected historical site." },
+        { word: "sight", level: 3, pos: "n.", meaning: "視力；景象；視野", example: "The sunrise over Alishan is a magnificent sight." }
+      ]},
+      { id: "g13", title: "council / counsel", tip: "council (委員會、議會，student council 學生會)；counsel (忠告、法律顧問、輔導，counselor 輔導老師)。", words: [
+        { word: "council", level: 4, pos: "n.", meaning: "委員會；議會", example: "The student council organized the charity concert." },
+        { word: "counsel", level: 5, pos: "n./v.", meaning: "忠告；建議；輔導", example: "She sought wise counsel from her mentor before deciding." }
+      ]},
+      { id: "g14", title: "discreet / discrete", tip: "ee 連在一起的 discreet 是「言行謹慎低調的」；e 被 t 分開的 discrete 是「分離的、不連續的」。", words: [
+        { word: "discreet", level: 6, pos: "adj.", meaning: "言行謹慎的；周到的", example: "He made a discreet inquiry about the job opening." },
+        { word: "discrete", level: 6, pos: "adj.", meaning: "分離的；獨立的；不連續的", example: "The textbook is divided into twelve discrete chapters." }
+      ]},
+      { id: "g15", title: "elicit / illicit", tip: "e-(向外引出 → 引出反應/答案)；il-(否定字首 in- 的變體 → 非法的、違禁的)。", words: [
+        { word: "elicit", level: 6, pos: "v.", meaning: "引出；探出（回應/笑聲）", example: "The teacher's question failed to elicit any response." },
+        { word: "illicit", level: 6, pos: "adj.", meaning: "非法的；違禁的", example: "Police cracked down on the illicit trade of endangered wildlife." }
+      ]},
+      { id: "g16", title: "ingenious / ingenuous", tip: "沒有 u 的 ingenious 是「有獨創性的、靈巧精妙的」（genius 天才）；多一個 u 的 ingenuous 是「天真無邪的、坦率的」。", words: [
+        { word: "ingenious", level: 6, pos: "adj.", meaning: "靈巧的；有獨創性的；精妙的", example: "She designed an ingenious solar-powered water purifier." },
+        { word: "ingenuous", level: 6, pos: "adj.", meaning: "天真無邪的；單純坦率的", example: "The child gave an ingenuous smile to the stranger." }
+      ]},
+      { id: "g17", title: "persecute / prosecute", tip: "persecute (迫害、虐待，因宗教/種族迫害)；prosecute (起訴、控告，prosecutor 檢察官)。", words: [
+        { word: "persecute", level: 6, pos: "v.", meaning: "迫害；折磨", example: "Many refugees fled their homeland to escape religious persecution." },
+        { word: "prosecute", level: 6, pos: "v.", meaning: "起訴；檢舉；控告", example: "Shoplifters will be prosecuted to the fullest extent of the law." }
+      ]},
+      { id: "g18", title: "prescribe / proscribe", tip: "pre-(預先寫下 → 開處方藥、規定)；pro-(向前擋住 → 嚴禁、排斥)。", words: [
+        { word: "prescribe", level: 5, pos: "v.", meaning: "開處方；規定", example: "The doctor prescribed antibiotics for my throat infection." },
+        { word: "proscribe", level: 6, pos: "v.", meaning: "禁止；排斥", example: "International treaties proscribe the use of chemical weapons." }
+      ]},
+      { id: "g19", title: "respectful / respectable / respective", tip: "respectful (對他人恭敬有禮的)；respectable (體面的、值得尊敬的)；respective (各自的、分別的)。", words: [
+        { word: "respectful", level: 4, pos: "adj.", meaning: "恭敬的；有禮貌的", example: "Students should be respectful toward their teachers and peers." },
+        { word: "respectable", level: 4, pos: "adj.", meaning: "體面的；值得尊敬的；可觀的", example: "He earned a respectable score on his first mock exam." },
+        { word: "respective", level: 5, pos: "adj.", meaning: "各自的；分別的", example: "After the meeting, everyone returned to their respective offices." }
+      ]},
+      { id: "g20", title: "sensible / sensitive", tip: "sensible (明智的、合情理的，common sense 常識)；sensitive (敏感的、體貼的，sense 感官)。", words: [
+        { word: "sensible", level: 4, pos: "adj.", meaning: "明智的；理智的；實用的", example: "Bringing an umbrella on a cloudy day is a sensible choice." },
+        { word: "sensitive", level: 3, pos: "adj.", meaning: "敏感的；易受刺激的；體貼的", example: "My teeth are very sensitive to cold drinks." }
+      ]},
+      { id: "g21", title: "economic / economical", tip: "economic 與「經濟學／國家經濟」有關；economical 則是「省錢的、節儉的、經濟實惠的」。", words: [
+        { word: "economic", level: 3, pos: "adj.", meaning: "經濟的；經濟學的", example: "The government introduced policies to stimulate economic growth." },
+        { word: "economical", level: 5, pos: "adj.", meaning: "節儉的；省錢的；實惠的", example: "Cooking at home is much more economical than eating out." }
+      ]},
+      { id: "g22", title: "historic / historical", tip: "historic (歷史上著名的、具重大歷史意義的時刻/建築)；historical (歷史的、與歷史研究有關的史料/小說)。", words: [
+        { word: "historic", level: 4, pos: "adj.", meaning: "歷史上著名的；具重大歷史意義的", example: "The moon landing in 1969 was a historic achievement." },
+        { word: "historical", level: 4, pos: "adj.", meaning: "歷史的；史學的", example: "She loves reading historical novels set in ancient Rome." }
+      ]},
+      { id: "g23", title: "industrial / industrious", tip: "industrial (工業的、產業的，Industrial Revolution 工業革命)；industrious (勤勉的、勤勞的，diligent)。", words: [
+        { word: "industrial", level: 3, pos: "adj.", meaning: "工業的；產業的", example: "The city developed into a major industrial center." },
+        { word: "industrious", level: 5, pos: "adj.", meaning: "勤勉的；勤奮的", example: "Ants are often praised as industrious creatures." }
+      ]},
+      { id: "g24", title: "imaginable / imaginary / imaginative", tip: "imaginable (可想像得到的，常放最高級後)；imaginary (虛構的、想像出來的)；imaginative (富有想像力的作家/孩童)。", words: [
+        { word: "imaginable", level: 5, pos: "adj.", meaning: "可想像得到的", example: "The store sells every flavor of ice cream imaginable." },
+        { word: "imaginary", level: 4, pos: "adj.", meaning: "虛構的；想像中的", example: "Unicorns and dragons are imaginary creatures." },
+        { word: "imaginative", level: 4, pos: "adj.", meaning: "富有想像力的；有創意的", example: "The imaginative artist turned scrap metal into sculptures." }
+      ]},
+      { id: "g25", title: "later / latter", tip: "later (adv./adj. 稍後、較晚的)；latter (adj./n. 後者的，與 former「前者」相對)。", words: [
+        { word: "later", level: 3, pos: "adv./adj.", meaning: "稍後；較晚的", example: "I will call you back later this afternoon." },
+        { word: "latter", level: 4, pos: "adj./n.", meaning: "後者的；後半的", example: "Between coffee and tea, I prefer the latter." }
+      ]},
+      { id: "g26", title: "lose / loose", tip: "lose (v. 遺失、輸掉，少一個 o)；loose (adj. 鬆動的、寬鬆的，兩個 o 比較鬆)。", words: [
+        { word: "lose", level: 3, pos: "v.", meaning: "遺失；失去；輸掉", example: "Be careful not to lose your passport while traveling." },
+        { word: "loose", level: 3, pos: "adj.", meaning: "鬆的；寬鬆的；自由的", example: "One of the buttons on my winter coat is loose." }
+      ]},
+      { id: "g27", title: "personal / personnel", tip: "personal (adj. 個人的、私人的)；personnel (n. 全體人員、人事部門，重音在最後)。", words: [
+        { word: "personal", level: 3, pos: "adj.", meaning: "個人的；私人的", example: "Never share your personal passwords with strangers." },
+        { word: "personnel", level: 5, pos: "n.", meaning: "全體員工；人事部門", example: "Only authorized personnel may enter the laboratory." }
+      ]},
+      { id: "g28", title: "precede / proceed", tip: "pre-(在…之前 → 先於、在…前面)；pro-(向前 → 繼續進行、前進)。", words: [
+        { word: "precede", level: 5, pos: "v.", meaning: "先於；在…之前", example: "Dark clouds and strong winds usually precede a storm." },
+        { word: "proceed", level: 4, pos: "v.", meaning: "繼續進行；前進", example: "After a short break, we proceeded with the experiment." }
+      ]},
+      { id: "g29", title: "raise / rise / arise", tip: "raise (vt. 舉起/養育/籌募，加受詞)；rise (vi. 上升/日出，不加受詞)；arise (vi. 問題/機會出現)。", words: [
+        { word: "raise", level: 3, pos: "v. (vt.)", meaning: "舉起；籌募；養育", example: "The charity concert raised funds for rural schools." },
+        { word: "rise", level: 3, pos: "v. (vi.)", meaning: "上升；上漲；日出", example: "Global temperatures continue to rise each decade." },
+        { word: "arise", level: 3, pos: "v. (vi.)", meaning: "出現；發生（問題/機會）", example: "New challenges arise as technology evolves rapidly." }
+      ]},
+      { id: "g30", title: "through / thorough / though / thought", tip: "through (穿過/透過)；thorough (徹底的、詳盡的，多一個 o)；though (雖然)；thought (想法/think 過去式)。", words: [
+        { word: "through", level: 3, pos: "prep./adv.", meaning: "穿過；透過", example: "Sunlight streamed through the classroom windows." },
+        { word: "thorough", level: 4, pos: "adj.", meaning: "徹底的；詳盡的；細心的", example: "The detective conducted a thorough investigation." },
+        { word: "though", level: 3, pos: "conj./adv.", meaning: "雖然；儘管；不過", example: "Though it was raining, we still went hiking." },
+        { word: "thought", level: 3, pos: "n./v.", meaning: "想法；思考（think 過去式）", example: "She paused for a moment, lost in deep thought." }
+      ]}
+    ];
+
+    // ---------------------------------------------------------
+    // 3. 75 題相似／易混淆字情境填空實戰題庫
+    //    格式：[groupTitle, sentence, [optA, optB, optC, optD], answer, zh, explanation]
+    // ---------------------------------------------------------
+    const RAW_CONFUSABLE_QUESTIONS = [
+      ["adapt / adopt / adept", "After moving to Tokyo, it took Kevin several months to _______ to the fast-paced lifestyle.", ["adapt", "adopt", "adept", "adorn"], "adapt", "搬到東京後，凱文花了幾個月才適應快節奏的生活方式。", "句型為 adapt to + N.（適應…）。adopt 為「領養/採納」，adept 為形容詞「熟練的」。"],
+      ["adapt / adopt / adept", "To cut carbon emissions, the city council decided to _______ a fleet of electric buses.", ["adapt", "adopt", "adept", "adore"], "adopt", "為了減少碳排放，市議會決定採用一批電動公車。", "此處指「採納、採用」新政策或設備，應選 adopt。"],
+      ["adapt / adopt / adept", "As a veteran diplomat, she is remarkably _______ at resolving cross-cultural misunderstandings.", ["adapt", "adopt", "adept", "adverse"], "adept", "身為經驗豐富的外交官，她非常擅長化解跨文化誤解。", "空格位於 be remarkably _______ at 之間，需填入形容詞 adept（擅長的、熟練的）。"],
+      ["affect / effect", "Scientists warn that rising ocean temperatures will severely _______ coral reef ecosystems.", ["affect", "effect", "effort", "afford"], "affect", "科學家警告，海洋溫度上升將嚴重影響珊瑚礁生態系統。", "空格位於助動詞 will 與副詞 severely 之後，需要及物動詞「影響」，故選 affect。"],
+      ["affect / effect", "The new traffic regulations have had a positive _______ on reducing accidents near school zones.", ["affect", "effect", "affair", "defect"], "effect", "新的交通法規對減少學區附近的事故產生了正面效果。", "片語 have a positive effect on...（對…有正面影響），形容詞後需接名詞 effect。"],
+      ["compliment / complement", "The chef selected a crisp white wine to _______ the delicate flavor of the grilled seafood.", ["compliment", "complement", "implement", "supplement"], "complement", "主廚挑選了一款清爽的白葡萄酒，以襯托烤海鮮的鮮美風味。", "此處指風味上「相輔相成、使更完美」，應選 complement。compliment 則是「讚美」。"],
+      ["compliment / complement", "After the orchestra's breathtaking performance, the audience showered the conductor with _______.", ["compliments", "complements", "complaints", "components"], "compliments", "在管弦樂團令人驚豔的演出後，觀眾對指揮讚不絕口。", "shower sb. with compliments 意為「對某人讚不絕口」，故選 compliments（讚美）。"],
+      ["perspective / prospective", "The university's engineering department held an online Q&A session for _______ freshmen.", ["perspective", "prospective", "protective", "productive"], "prospective", "該大學工程學系為未來的準大一新生舉辦了線上問答會。", "prospective freshmen / students 指「未來的、準新生」，修飾名詞 freshmen。"],
+      ["perspective / prospective", "Studying abroad allows students to view global issues from a broader cultural _______.", ["perspective", "prospective", "prosperity", "prescription"], "perspective", "出國留學讓學生能從更寬廣的文化視角看待全球議題。", "from a ... perspective 為固定搭配「從…的視角/觀點」。"],
+      ["principal / principle", "One of the core _______ of scientific research is that experiments must be repeatable.", ["principals", "principles", "particles", "privileges"], "principles", "科學研究的核心原則之一是實驗必須具備可重複性。", "此處指科學的「基本原理、原則」，應選 principle（複數 principles）。"],
+      ["principal / principle", "Lack of funding was the _______ reason why the community center renovation was delayed.", ["principal", "principle", "partial", "portable"], "principal", "缺乏資金是社區中心翻修工程延宕的主要原因。", "空格修飾名詞 reason，需要形容詞「主要的」，故選 principal。"],
+      ["stationary / stationery", "Unlike planets that orbit the sun, the North Star appears almost _______ in the night sky.", ["stationary", "stationery", "sanitary", "solitary"], "stationary", "與繞行太陽的行星不同，北極星在夜空中看起來幾乎是靜止不動的。", "appear 後接形容詞，語意為「靜止不動的」，故選 stationary。"],
+      ["stationary / stationery", "Before the new semester begins, many students enjoy shopping for colorful pens and cute _______.", ["stationary", "stationery", "sanctuary", "secretary"], "stationery", "在新學期開始前，許多學生喜歡採購彩色筆和可愛的文具。", "文具為不可數名詞 stationery（記憶法：letter 都有 e）。"],
+      ["conscience / conscious / conscientious", "As a _______ student, Maya always double-checks every calculation before turning in her math exam.", ["conscience", "conscious", "conscientious", "unconscious"], "conscientious", "身為一名盡責認真的學生，瑪雅交數學考卷前總是會再三檢查每道計算。", "修飾名詞 student，表示「盡責認真的、一絲不苟的」應選 conscientious。"],
+      ["conscience / conscious / conscientious", "After finding a lost wallet full of cash, his _______ told him to hand it over to the police immediately.", ["conscience", "conscious", "conscientious", "consensus"], "conscience", "撿到一個裝滿現金的遺失皮夾後，他的良心告訴他要立刻交給警方。", "空格前有所有格 his，需接名詞「良心」conscience。"],
+      ["conscience / conscious / conscientious", "Modern shoppers are increasingly _______ of the environmental impact of plastic packaging.", ["conscience", "conscious", "conscientious", "conspicuous"], "conscious", "現代購物者越來越意識到塑膠包裝對環境的影響。", "be conscious of... 為固定片語「意識到…、察覺到…」。"],
+      ["eminent / imminent / prominent", "Seeing the _______ threat of a landslide, rescue teams evacuated the mountain village before nightfall.", ["eminent", "imminent", "prominent", "permanent"], "imminent", "眼見山崩威脅迫在眉睫，搜救隊在夜幕降臨前撤離了山區村莊。", "imminent threat 意為「迫在眉睫的威脅」。"],
+      ["eminent / imminent / prominent", "An _______ physicist from Oxford University was invited to deliver the opening lecture at the conference.", ["eminent", "imminent", "impatient", "immense"], "eminent", "一位來自牛津大學的傑出物理學家受邀在會議上發表開幕演講。", "形容學者「傑出的、顯赫的」應選 eminent。"],
+      ["eminent / imminent / prominent", "Taipei 101 is the most _______ skyscraper on the city's skyline, visible from miles away.", ["eminent", "imminent", "prominent", "provincial"], "prominent", "台北 101 是這座城市天際線上最突出的摩天大樓，從數英里外就能看見。", "prominent 指在視覺或地位上「突出的、顯著的地標」。"],
+      ["eligible / illegible / ineligible", "Full-time students with a GPA above 3.8 are _______ to apply for the presidential scholarship.", ["eligible", "illegible", "ineligible", "intelligible"], "eligible", "平均績點超過 3.8 的全職學生有資格申請校長獎學金。", "be eligible to V. / for N. 意為「有資格…」。"],
+      ["eligible / illegible / ineligible", "The pharmacist had to call the clinic because the doctor's rushed handwriting was completely _______.", ["eligible", "illegible", "ineligible", "edible"], "illegible", "藥劑師不得不打電話到診所，因為醫生匆忙寫下的字跡完全無法辨認。", "字跡潦草難辨應選 illegible（由 legible「清晰可讀的」加否定字首 il- 構成）。"],
+      ["eligible / illegible / ineligible", "Because he missed the registration deadline by two days, he became _______ to compete in the tournament.", ["eligible", "illegible", "ineligible", "incredible"], "ineligible", "因為他錯過報名截止日期兩天，所以喪失了參加錦標賽的資格。", "ineligible 意為「無資格的、不合格的」。"],
+      ["abroad / aboard / broad / board", "The flight attendant smiled warmly and welcomed all passengers _______ the aircraft.", ["abroad", "aboard", "broad", "board"], "aboard", "空服員親切微笑，歡迎所有乘客登機。", "welcome passengers aboard... 意為「歡迎乘客登上（飛機/船隻）」。"],
+      ["abroad / aboard / broad / board", "Studying _______ for a year gave her the confidence to communicate fluently in English.", ["abroad", "aboard", "broad", "board"], "abroad", "出國留學一年讓她有信心用英文流利溝通。", "study abroad 為固定搭配「出國留學」。"],
+      ["abroad / aboard / broad / board", "Our high school offers a _______ range of elective courses, from robotics to culinary arts.", ["abroad", "aboard", "broad", "board"], "broad", "我們高中提供廣泛多樣的選修課程，從機器人學到烹飪藝術應有盡有。", "a broad range of... 意為「廣泛多樣的…」。"],
+      ["assure / ensure / insure", "The airline manager tried to _______ the stranded passengers that another plane would arrive soon.", ["assure", "ensure", "insure", "endure"], "assure", "航空公司經理試圖向滯留的旅客保證另一架飛機很快就會抵達。", "assure + 人 + that 子句（向某人保證…）。"],
+      ["assure / ensure / insure", "Before submitting your online application, please double-check all fields to _______ accuracy.", ["assure", "ensure", "insure", "inquire"], "ensure", "送出線上申請前，請再次檢查所有欄位以確保準確無誤。", "ensure + 名詞/子句（確保某事發生），後面直接接事物而非人。"],
+      ["assure / ensure / insure", "Many travelers choose to _______ their smartphones and cameras against accidental damage during trips.", ["assure", "ensure", "insure", "injure"], "insure", "許多旅客選擇在旅途中為他們的智慧型手機和相機投保意外損壞險。", "insure... against... 意為「為…投保以防…」。"],
+      ["cite / site / sight", "In academic essays, you must properly _______ every book or article you quote to avoid plagiarism.", ["cite", "site", "sight", "sigh"], "cite", "在學術論文中，你必須正確引用所摘錄的每本書或文章以避免抄襲。", "cite 意為「引用、引證文獻」。"],
+      ["cite / site / sight", "Archaeologists discovered ancient pottery fragments at the construction _______ in southern Taiwan.", ["cite", "site", "sight", "suite"], "site", "考古學家在台灣南部的施工地點發現了古代陶器碎片。", "construction site 意為「施工地點、工地」。"],
+      ["cite / site / sight", "Watching sea turtles return to the ocean under the moonlight was an unforgettable _______.", ["cite", "site", "sight", "sigh"], "sight", "在月光下看著海龜返回大海是一幅令人難忘的景象。", "sight 意為「景象、景觀」。"],
+      ["council / counsel", "The city _______ approved a new plan to expand bicycle lanes throughout the downtown area.", ["council", "counsel", "consul", "console"], "council", "市議會批准了一項在市中心擴建自行車道的新計畫。", "city council 意為「市議會」。"],
+      ["council / counsel", "When facing difficult career choices, young graduates often seek _______ from experienced mentors.", ["council", "counsel", "cancel", "conceal"], "counsel", "面對困難的職涯抉擇時，年輕畢業生經常向經驗豐富的導師尋求忠告。", "seek counsel from... 意為「向…尋求忠告/建議」。"],
+      ["discreet / discrete", "When discussing confidential patient records, medical staff must remain _______ at all times.", ["discreet", "discrete", "direct", "distinct"], "discreet", "討論機密病患紀錄時，醫護人員必須隨時保持言行謹慎。", "discreet 意為「言行謹慎的、守口如瓶的」。"],
+      ["discreet / discrete", "The online programming course is structured into ten _______ lessons, each focusing on one skill.", ["discreet", "discrete", "disgrace", "distract"], "discrete", "這門線上程式設計課程分為十個獨立的單元，每個單元專注於一項技能。", "discrete 意為「分離的、獨立不連續的」。"],
+      ["elicit / illicit", "The detective's subtle questioning finally managed to _______ a confession from the suspect.", ["elicit", "illicit", "explicit", "implicit"], "elicit", "偵探巧妙的訊問最終成功引出了嫌犯的招供。", "elicit a confession / response 意為「引出招供或回應」。"],
+      ["elicit / illicit", "Customs officers intercepted a shipment of _______ ivory products hidden inside cargo containers.", ["elicit", "illicit", "eligible", "illiterate"], "illicit", "海關人員攔截了一批藏在貨櫃裡的非法象牙製品。", "illicit 意為「非法的、違禁的」。"],
+      ["ingenious / ingenuous", "The student won first prize at the science fair for inventing an _______ device that turns fog into water.", ["ingenious", "ingenuous", "indigenous", "infectious"], "ingenious", "這位學生因發明了一種將霧氣轉化為水的精妙裝置而贏得科展首獎。", "ingenious 意為「有獨創性的、精妙靈巧的」。"],
+      ["ingenious / ingenuous", "Everyone was charmed by the little girl's _______ honesty when she admitted eating the last cookie.", ["ingenious", "ingenuous", "indignant", "industrious"], "ingenuous", "當小女孩坦率承認自己吃了最後一塊餅乾時，每個人都被她天真單純的誠實所吸引。", "ingenuous 意為「天真無邪的、單純坦率的」。"],
+      ["persecute / prosecute", "The district attorney announced that the company would be _______ for illegally dumping toxic waste.", ["persecuted", "prosecuted", "persuaded", "protected"], "prosecuted", "地方檢察官宣布，該公司將因非法傾倒有毒廢棄物而遭到起訴。", "法律上的「起訴、控告」應選 prosecute。"],
+      ["persecute / prosecute", "Throughout history, countless writers and thinkers were _______ for expressing unpopular political views.", ["persecuted", "prosecuted", "prescribed", "perceived"], "persecuted", "縱觀歷史，無數作家與思想家因表達不受歡迎的政治觀點而遭到迫害。", "因宗教、種族或政治立場受到「迫害」應選 persecute。"],
+      ["prescribe / proscribe", "Because the infection was bacterial, the physician decided to _______ a seven-day course of antibiotics.", ["prescribe", "proscribe", "subscribe", "describe"], "prescribe", "由於這是細菌感染，醫師決定開立為期七天的抗生素處方。", "醫生開藥方固定使用 prescribe。"],
+      ["prescribe / proscribe", "Strict school regulations _______ the use of electronic devices during national examinations.", ["prescribe", "proscribe", "inscribe", "transcribe"], "proscribe", "嚴格的校規嚴禁在全國性考試期間使用電子設備。", "proscribe 意為「明令禁止、嚴禁」。"],
+      ["respectful / respectable / respective", "After the opening ceremony, athletes from each country marched back to their _______ locker rooms.", ["respectful", "respectable", "respective", "responsive"], "respective", "開幕典禮結束後，各國運動員列隊返回各自的更衣室。", "their respective... 意為「他們各自的…」。"],
+      ["respectful / respectable / respective", "Even when disagreeing with teammates, it is important to maintain a calm and _______ tone.", ["respectful", "respectable", "respective", "regretful"], "respectful", "即使與隊友意見不合，保持冷靜且恭敬有禮的語氣也很重要。", "respectful 意為「對他人恭敬有禮的」。"],
+      ["respectful / respectable / respective", "Despite having limited time to prepare, the freshman team achieved a very _______ third-place finish.", ["respectful", "respectable", "respective", "suspicious"], "respectable", "儘管準備時間有限，這支新生隊伍仍取得了非常體面可觀的第三名成績。", "respectable 意為「體面的、值得稱許的、可觀的」。"],
+      ["sensible / sensitive", "Packing a waterproof jacket and extra socks is a _______ precaution when hiking in the mountains.", ["sensible", "sensitive", "sensory", "sentimental"], "sensible", "在山區健行時，帶上防水外套和備用襪子是明智的預防措施。", "sensible 意為「明智的、合情理的」。"],
+      ["sensible / sensitive", "Because coral reefs are extremely _______ to water temperature changes, even a 1°C rise can cause bleaching.", ["sensible", "sensitive", "senseless", "sensational"], "sensitive", "因為珊瑚礁對水溫變化極為敏感，即使上升攝氏 1 度也可能導致白化。", "be sensitive to... 意為「對…敏感」。"],
+      ["economic / economical", "Switching to energy-saving appliances is an _______ way for households to lower monthly electricity bills.", ["economic", "economical", "ecological", "electronic"], "economical", "改用節能家電是家庭降低每月電費的一種省錢划算方式。", "表示「省錢的、節儉實惠的」應選 economical。"],
+      ["economic / economical", "Tourism plays a vital role in the _______ development of Taiwan's eastern coastal counties.", ["economic", "economical", "ecstatic", "eccentric"], "economic", "觀光業在台灣東部沿海縣市的經濟發展中扮演關鍵角色。", "economic development 為固定搭配「經濟發展」。"],
+      ["historic / historical", "The signing of the peace treaty marked a _______ turning point that ended decades of conflict.", ["historic", "historical", "hysterical", "horizontal"], "historic", "和平條約的簽署標誌著一個歷史性的轉折點，結束了數十年的衝突。", "historic 強調「在歷史上具有重大意義的」。"],
+      ["historic / historical", "The author spent three years researching _______ archives to ensure the novel's setting was authentic.", ["historic", "historical", "hilarious", "hypocritical"], "historical", "作者花了三年研究歷史檔案，以確保小說的背景真實可信。", "historical archives 意為「歷史檔案、史料」。"],
+      ["industrial / industrious", "Through decades of _______ effort, the small family workshop grew into an international brand.", ["industrial", "industrious", "illustrious", "infectious"], "industrious", "透過數十年勤勉不懈的努力，這間小型家庭工坊成長為國際品牌。", "industrious 意為「勤勉的、勤奮的」。"],
+      ["industrial / industrious", "Rapid _______ expansion in the 19th century transformed many rural towns into bustling cities.", ["industrial", "industrious", "indulgent", "invisible"], "industrial", "19 世紀快速的工業擴張將許多鄉村小鎮轉變為繁華都市。", "industrial expansion 意為「工業擴張」。"],
+      ["imaginable / imaginary / imaginative", "Children who read fairy tales often develop rich, _______ minds capable of creative storytelling.", ["imaginable", "imaginary", "imaginative", "imitable"], "imaginative", "閱讀童話故事的孩子往往會發展出豐富、富有想像力的頭腦，能夠創作精彩的故事。", "imaginative 形容人「富有想像力的、有創意的」。"],
+      ["imaginable / imaginary / imaginative", "Although the island described in the novel is purely _______, its landscape resembles northern Taiwan.", ["imaginable", "imaginary", "imaginative", "immature"], "imaginary", "雖然小說中描繪的島嶼純屬虛構，但它的景觀與台灣北部相似。", "imaginary 意為「虛構的、想像出來的」。"],
+      ["imaginable / imaginary / imaginative", "The international food festival offered every type of street snack _______ from five continents.", ["imaginable", "imaginary", "imaginative", "immediate"], "imaginable", "這場國際美食節提供了來自五大洲所能想像得到的各種街頭小吃。", "every + N. + imaginable 為常見結構「所能想像得到的每一种…」。"],
+      ["later / latter", "Both solar and wind energy are promising, though the _______ requires open windy plains or coastlines.", ["later", "latter", "latest", "lately"], "latter", "太陽能與風能都很有潛力，不過後者需要開闊多風的平原或海岸線。", "the latter 指前面兩者中的「後者（wind energy）」。"],
+      ["later / latter", "The flight was delayed due to fog, so we arrived in Kaohsiung two hours _______ than scheduled.", ["later", "latter", "lately", "latest"], "later", "班機因大霧延誤，因此我們比預定時間晚了兩小時抵達高雄。", "two hours later than... 意為「比…晚兩小時」。"],
+      ["lose / loose", "Make sure your shoelaces are tied tightly so they don't come _______ while you are running.", ["lose", "loose", "loss", "lost"], "loose", "確保你的鞋帶綁緊了，這樣跑步時才不會鬆開。", "come loose 為固定片語「鬆開、脫落」。"],
+      ["lose / loose", "If you don't back up your files regularly, you risk _______ years of valuable photos and documents.", ["losing", "loosing", "loss", "loose"], "losing", "如果你不定期備份檔案，你就有失去多年寶貴照片與文件的風險。", "risk + V-ing，語意為「失去」應選 losing（lose 去 e 加 ing）。"],
+      ["personal / personnel", "All laboratory _______ must wear protective goggles and gloves when handling chemical solutions.", ["personal", "personnel", "personality", "personally"], "personnel", "所有實驗室人員在處理化學溶液時都必須佩戴護目鏡和手套。", "laboratory personnel 意為「實驗室全體人員」。"],
+      ["personal / personnel", "From my _______ experience, studying in small groups makes reviewing vocabulary much more enjoyable.", ["personal", "personnel", "personify", "persuade"], "personal", "根據我個人的經驗，小組一起讀書會讓複習單字變得愉快得多。", "personal experience 意為「個人經驗」。"],
+      ["precede / proceed", "A brief safety briefing will _______ the scuba diving excursion to ensure everyone knows the hand signals.", ["precede", "proceed", "predict", "prevent"], "precede", "水肺潛水行程前會先進行簡短的安全簡報，以確保每個人都知道手勢訊號。", "precede 意為「先於…發生、在…之前」。"],
+      ["precede / proceed", "Once the rain stopped, the hikers decided to _______ carefully along the muddy mountain trail.", ["precede", "proceed", "prohibit", "protect"], "proceed", "雨停後，健行者決定沿著泥濘的山徑小心繼續前進。", "proceed along... 意為「沿著…繼續前進」。"],
+      ["raise / rise / arise", "Students are encouraged to _______ their hands whenever they have questions during the lecture.", ["raise", "rise", "arise", "risen"], "raise", "鼓勵學生在演講期間有任何問題時隨時舉手。", "raise their hands（舉手）為及物動詞用法。"],
+      ["raise / rise / arise", "If any unexpected conflicts _______ during group projects, communicate openly to resolve them.", ["raise", "rise", "arise", "arouse"], "arise", "如果小組專題期間出現任何意想不到的衝突，請坦誠溝通以化解問題。", "conflicts arise 意為「衝突出現、發生」，為不及物動詞。"],
+      ["raise / rise / arise", "As global temperatures continue to _______, mountain glaciers are melting at an alarming rate.", ["raise", "rise", "arise", "arouse"], "rise", "隨著全球氣溫持續上升，高山冰河正以驚人的速度融化。", "temperatures rise（氣溫上升）為不及物動詞。"],
+      ["through / thorough / though / thought", "Before buying a used car, it is wise to have a mechanic perform a _______ inspection.", ["through", "thorough", "though", "thought"], "thorough", "購買二手車前，請技師進行一次徹底的檢查是明智之舉。", "a thorough inspection 意為「徹底詳盡的檢查」。"],
+      ["through / thorough / though / thought", "_______ the typhoon caused widespread power outages, repair crews restored electricity within hours.", ["Through", "Thorough", "Though", "Thought"], "Though", "雖然颱風造成大範圍停電，但搶修人員在幾小時內就恢復了供電。", "引導讓步副詞子句「雖然…」，應選連接詞 Though。"],
+      ["through / thorough / though / thought", "She gazed out the train window, lost in deep _______ about her upcoming university interview.", ["through", "thorough", "though", "thought"], "thought", "她凝視著火車窗外，陷入對即將到來的大學面試的沉思中。", "lost in deep thought 意為「陷入沉思」。"],
+      ["through / thorough / though / thought", "We walked quietly _______ the ancient cypress forest, listening to birds singing in the canopy.", ["through", "thorough", "though", "thought"], "through", "我們靜靜地穿過古老的檜木林，聆聽樹冠層中鳥兒的歌唱。", "walk through the forest 意為「穿過森林」。"],
+      ["conscience / conscious / conscientious", "Even after he became famous, the actor remained a _______ supporter of rural literacy programs.", ["conscience", "conscious", "conscientious", "contagious"], "conscientious", "即使成名後，這位演員依然是偏鄉閱讀計畫的盡責支持者。", "conscientious 意為「盡心盡力的、認真的」。"],
+      ["elicit / illicit", "The principal's heartfelt graduation speech managed to _______ tears and applause from the audience.", ["elicit", "illicit", "eliminate", "illuminate"], "elicit", "校長真摯的畢業致詞成功引出了觀眾的淚水與掌聲。", "elicit tears and applause 意為「引出淚水與掌聲」。"],
+      ["prescribe / proscribe", "Doctors warn patients never to take antibiotics unless a qualified physician _______ them.", ["prescribes", "proscribes", "subscribes", "inscribes"], "prescribes", "醫師警告病患，除非有合格醫師開立處方，否則切勿自行服用抗生素。", "prescribe antibiotics 意為「開立抗生素處方」。"]
+    ];
+
+    const CONFUSABLE_QUESTIONS = RAW_CONFUSABLE_QUESTIONS.map((q, idx) => ({
+      id: idx + 1,
+      group: q[0],
+      sentence: q[1],
+      options: q[2],
+      answer: q[3],
+      zh: q[4],
+      explanation: q[5]
+    }));
+
+    // ---------------------------------------------------------
+    // 4. 全域狀態與 localStorage 管理
+    // ---------------------------------------------------------
+    const STORAGE_KEY_MISTAKES = 'gsat_vocab_v2_mistakes';
+    const STORAGE_KEY_MASTERED = 'gsat_vocab_v2_mastered';
+    const STORAGE_KEY_STREAK = 'gsat_vocab_v2_streak';
+
+    // mistakesMap: { [wordId]: { count: number, lastWrongAt: number } }
+    let mistakesMap = {};
+    let masteredIds = [];
+    let currentStreak = 0;
+
+    // 測驗設定與狀態
+    let quizConfig = {
+      levels: [3, 4, 5, 6],
+      mode: 'en2zh', // 'en2zh' | 'zh2en' | 'context_mcq' | 'spelling_cloze'
+      count: 10
+    };
+    let activeQuiz = {
+      isMistakeRetry: false,
+      questions: [],
+      currentIndex: 0,
+      correctCount: 0,
+      wrongWordsInSession: [],
+      answered: false
+    };
+
+    // 錯題篩選
+    let mistakeFilterLevel = 'all';
+
+    // 相似字實戰狀態
+    let confusableSessionPool = [];
+    let confusableCurrentIdx = 0;
+    let confusableAnswered = false;
+    let confusableScore = 0;
+    let confusableAnsweredCount = 0;
+
+    // 單字庫分頁與字卡狀態
+    let wbFilterLevel = 'all';
+    let wbViewMode = 'list';
+    let wbFilteredList = [...VOCAB_BANK];
+    let wbCurrentPage = 1;
+    const WB_PAGE_SIZE = 24;
+    let fcIndex = 0;
+    let fcFlipped = false;
+
+    // ---------------------------------------------------------
+    // 5. 初始化
+    // ---------------------------------------------------------
+    window.addEventListener('DOMContentLoaded', () => {
+      loadFromStorage();
+      updateHeaderStats();
+      renderConfusableCompareCards();
+      initConfusableSession(15);
+      renderWordBank();
+      renderMistakesList();
+      document.addEventListener('keydown', handleGlobalKeydown);
+    });
+
+    function loadFromStorage() {
+      try {
+        const m = localStorage.getItem(STORAGE_KEY_MISTAKES);
+        const mast = localStorage.getItem(STORAGE_KEY_MASTERED);
+        const st = localStorage.getItem(STORAGE_KEY_STREAK);
+        if (m) mistakesMap = JSON.parse(m) || {};
+        if (mast) masteredIds = JSON.parse(mast) || [];
+        if (st) currentStreak = parseInt(st, 10) || 0;
+      } catch (e) {
+        console.warn('localStorage 讀取失敗', e);
+      }
+    }
+
+    function saveToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY_MISTAKES, JSON.stringify(mistakesMap));
+        localStorage.setItem(STORAGE_KEY_MASTERED, JSON.stringify(masteredIds));
+        localStorage.setItem(STORAGE_KEY_STREAK, String(currentStreak));
+      } catch (e) {
+        console.warn('localStorage 寫入失敗', e);
+      }
+      updateHeaderStats();
+    }
+
+    function updateHeaderStats() {
+      const activeMistakeCount = Object.keys(mistakesMap).length;
+      document.getElementById('stat-total').textContent = VOCAB_BANK.length;
+      document.getElementById('stat-mistakes').textContent = activeMistakeCount;
+      document.getElementById('stat-mastered').textContent = masteredIds.length;
+      document.getElementById('stat-streak').textContent = `${currentStreak} 🔥`;
+      document.getElementById('nav-mistake-badge').textContent = activeMistakeCount;
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const styles = {
+        success: 'bg-emerald-900 text-white border-emerald-700',
+        error: 'bg-rose-900 text-white border-rose-700',
+        info: 'bg-slate-900 text-white border-slate-700'
+      };
+      el.className = `px-4 py-2.5 rounded-xl border text-xs sm:text-sm font-bold shadow-lg animate-fade-in ${styles[type] || styles.info}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 2400);
+    }
+
+    function speakWord(text) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = 'en-US';
+      utterance.rate = 0.92;
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function getLevelBadgeClass(level) {
+      switch (Number(level)) {
+        case 3: return 'bg-emerald-100 text-emerald-800 border-emerald-200';
+        case 4: return 'bg-sky-100 text-sky-800 border-sky-200';
+        case 5: return 'bg-amber-100 text-amber-800 border-amber-200';
+        case 6: return 'bg-purple-100 text-purple-800 border-purple-200';
+        default: return 'bg-slate-100 text-slate-800 border-slate-200';
+      }
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    // ---------------------------------------------------------
+    // 6. 分頁切換
+    // ---------------------------------------------------------
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`view-${tabName}`).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.classList.remove('border-indigo-600', 'text-indigo-600');
+        btn.classList.add('border-transparent', 'text-slate-500');
+      });
+      const activeBtn = document.getElementById(`tab-btn-${tabName}`);
+      activeBtn.classList.remove('border-transparent', 'text-slate-500');
+      activeBtn.classList.add('border-indigo-600', 'text-indigo-600');
+
+      if (tabName === 'mistakes') renderMistakesList();
+      if (tabName === 'wordbank') renderWordBank();
+    }
+
+    // ---------------------------------------------------------
+    // 7. TAB 1: 單字測驗邏輯 (四大題型 + 拼寫填空)
+    // ---------------------------------------------------------
+    function toggleQuizLevel(lvl) {
+      const idx = quizConfig.levels.indexOf(lvl);
+      if (idx > -1) {
+        if (quizConfig.levels.length === 1) {
+          showToast('請至少保留一個單字級別！', 'error');
+          return;
+        }
+        quizConfig.levels.splice(idx, 1);
+      } else {
+        quizConfig.levels.push(lvl);
+      }
+      updateQuizLevelUI();
+    }
+
+    function toggleAllQuizLevels() {
+      quizConfig.levels = quizConfig.levels.length === 4 ? [5] : [3, 4, 5, 6];
+      updateQuizLevelUI();
+    }
+
+    function updateQuizLevelUI() {
+      const colorStyles = {
+        3: ['border-emerald-500', 'bg-emerald-50/70', 'text-emerald-900'],
+        4: ['border-sky-500', 'bg-sky-50/70', 'text-sky-900'],
+        5: ['border-amber-500', 'bg-amber-50/70', 'text-amber-900'],
+        6: ['border-purple-500', 'bg-purple-50/70', 'text-purple-900']
+      };
+      [3, 4, 5, 6].forEach(lvl => {
+        const btn = document.getElementById(`q-lvl-${lvl}`);
+        const active = quizConfig.levels.includes(lvl);
+        btn.className = `q-lvl-btn p-3 rounded-xl border-2 font-bold text-sm flex flex-col items-center transition ${
+          active ? colorStyles[lvl].join(' ') : 'border-slate-200 bg-white text-slate-400 hover:border-slate-300'
+        }`;
+      });
+    }
+
+    function setQuizMode(mode) {
+      quizConfig.mode = mode;
+      ['en2zh', 'zh2en', 'context_mcq', 'spelling_cloze'].forEach(m => {
+        const btn = document.getElementById(`q-mode-${m}`);
+        if (m === mode) {
+          btn.className = 'q-mode-btn p-3.5 rounded-xl border-2 border-indigo-600 bg-indigo-50/70 text-left transition';
+          btn.querySelector('div:first-child').className = 'font-bold text-sm text-indigo-900';
+        } else {
+          btn.className = 'q-mode-btn p-3.5 rounded-xl border-2 border-slate-200 bg-white hover:border-slate-300 text-left transition';
+          btn.querySelector('div:first-child').className = 'font-bold text-sm text-slate-800';
+        }
+      });
+    }
+
+    function setQuizCount(cnt) {
+      quizConfig.count = cnt;
+      [10, 20, 30, 50, 999].forEach(c => {
+        const btn = document.getElementById(`q-cnt-${c}`);
+        if (c === cnt) {
+          btn.className = 'q-cnt-btn px-4 py-2.5 rounded-xl border-2 border-indigo-600 bg-indigo-600 text-white font-bold text-xs sm:text-sm transition';
+        } else {
+          btn.className = 'q-cnt-btn px-4 py-2.5 rounded-xl border-2 border-slate-200 bg-white text-slate-700 hover:border-slate-300 font-bold text-xs sm:text-sm transition';
+        }
+      });
+    }
+
+    function startQuiz(isMistakeRetry = false, customWordList = null, customMode = null) {
+      const modeToUse = customMode || quizConfig.mode;
+      let pool = isMistakeRetry && customWordList
+        ? [...customWordList]
+        : VOCAB_BANK.filter(w => quizConfig.levels.includes(w.level));
+
+      if (pool.length === 0) {
+        showToast('沒有符合條件的單字可進行測驗！', 'error');
+        return;
+      }
+
+      const shuffled = shuffleArray(pool);
+      const selectedWords = isMistakeRetry ? shuffled : shuffled.slice(0, quizConfig.count);
+
+      const questions = selectedWords.map(target => {
+        let distractorsPool = VOCAB_BANK.filter(w => w.id !== target.id && w.pos === target.pos && w.level === target.level);
+        if (distractorsPool.length < 3) {
+          distractorsPool = VOCAB_BANK.filter(w => w.id !== target.id && w.pos === target.pos);
+        }
+        if (distractorsPool.length < 3) {
+          distractorsPool = VOCAB_BANK.filter(w => w.id !== target.id);
+        }
+        const distractors = shuffleArray(distractorsPool).slice(0, 3);
+        const options = shuffleArray([target, ...distractors]);
+        return { target, options, mode: modeToUse };
+      });
+
+      activeQuiz = {
+        isMistakeRetry,
+        questions,
+        currentIndex: 0,
+        correctCount: 0,
+        wrongWordsInSession: [],
+        answered: false
+      };
+
+      switchTab('quiz');
+      document.getElementById('quiz-setup-panel').classList.add('hidden');
+      document.getElementById('quiz-summary-panel').classList.add('hidden');
+      document.getElementById('quiz-active-panel').classList.remove('hidden');
+
+      const modeBadge = document.getElementById('quiz-mode-badge');
+      if (isMistakeRetry) {
+        modeBadge.textContent = '🔥 錯題重練精熟模式（答對即畢業移出）';
+        modeBadge.className = 'text-xs font-extrabold px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800';
+      } else {
+        const modeNames = {
+          en2zh: '英選中測驗',
+          zh2en: '中選英測驗',
+          context_mcq: '學測詞彙選擇題',
+          spelling_cloze: '學測文意字彙拼寫填空'
+        };
+        modeBadge.textContent = `📝 ${modeNames[modeToUse]}`;
+        modeBadge.className = 'text-xs font-extrabold px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-800';
+      }
+
+      renderCurrentQuizQuestion();
+    }
+
+    function renderCurrentQuizQuestion() {
+      const q = activeQuiz.questions[activeQuiz.currentIndex];
+      const total = activeQuiz.questions.length;
+      activeQuiz.answered = false;
+
+      document.getElementById('quiz-progress-curr').textContent = activeQuiz.currentIndex + 1;
+      document.getElementById('quiz-progress-total').textContent = total;
+      document.getElementById('quiz-progress-bar').style.width = `${((activeQuiz.currentIndex + 1) / total) * 100}%`;
+
+      const lvlEl = document.getElementById('quiz-card-level');
+      lvlEl.textContent = `Level ${q.target.level}`;
+      lvlEl.className = `px-2.5 py-1 rounded-lg text-xs font-extrabold border ${getLevelBadgeClass(q.target.level)}`;
+      document.getElementById('quiz-card-pos').textContent = q.target.pos;
+
+      const promptArea = document.getElementById('quiz-prompt-area');
+      const optionsArea = document.getElementById('quiz-options-area');
+      const spellingArea = document.getElementById('quiz-spelling-area');
+      document.getElementById('quiz-feedback-area').classList.add('hidden');
+
+      if (q.mode === 'spelling_cloze') {
+        optionsArea.classList.add('hidden');
+        spellingArea.classList.remove('hidden');
+
+        const w = q.target.word;
+        const maskHint = `${w[0]}${'_'.repeat(Math.max(2, w.length - 2))}${w[w.length - 1]}`;
+        const sentenceHtml = q.target.sentence.replace('___', `<span class="inline-block px-2.5 py-0.5 mx-1 rounded bg-indigo-100 text-indigo-800 font-mono font-extrabold tracking-widest border-b-2 border-indigo-500">${maskHint}</span>`);
+
+        promptArea.innerHTML = `
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="text-xs font-bold text-indigo-600">學測文意字彙填空（請拼出完整原形單字）：</span>
+            <span class="text-xs font-extrabold px-2.5 py-0.5 rounded bg-slate-100 text-slate-700">${q.target.pos} / 共 ${w.length} 個字母</span>
+          </div>
+          <p class="text-base sm:text-lg font-medium text-slate-800 leading-relaxed bg-slate-50 p-4 rounded-xl border border-slate-200/80">${sentenceHtml}</p>
+        `;
+
+        const inputEl = document.getElementById('spelling-input');
+        inputEl.value = '';
+        inputEl.disabled = false;
+        inputEl.className = 'flex-1 px-4 py-3 rounded-xl border-2 border-slate-300 text-lg font-bold text-slate-900 focus:outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100';
+        document.getElementById('spelling-submit-btn').disabled = false;
+        document.getElementById('spelling-zh-hint').classList.add('hidden');
+        document.getElementById('spelling-zh-hint').textContent = `中文釋義提示：${q.target.meaning}`;
+        setTimeout(() => inputEl.focus(), 50);
+        return;
+      }
+
+      // 四選一題型
+      spellingArea.classList.add('hidden');
+      optionsArea.classList.remove('hidden');
+
+      if (q.mode === 'en2zh') {
+        promptArea.innerHTML = `
+          <div class="flex items-center gap-3">
+            <h3 class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">${q.target.word}</h3>
+            <button type="button" onclick="speakWord('${q.target.word}')" class="p-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 transition" title="聆聽美式發音">🔊</button>
+          </div>
+          <p class="text-xs text-slate-400 mt-3">請選出最符合此單字的中文釋義：</p>
+        `;
+        speakWord(q.target.word);
+      } else if (q.mode === 'zh2en') {
+        promptArea.innerHTML = `
+          <div class="text-xs font-bold text-indigo-600 mb-1">中文釋義</div>
+          <h3 class="text-2xl sm:text-3xl font-extrabold text-slate-900">${q.target.meaning}</h3>
+          <p class="text-xs text-slate-500 mt-2">詞性提示：<span class="font-bold text-slate-700">${q.target.pos}</span></p>
+        `;
+      } else if (q.mode === 'context_mcq') {
+        const sentenceHtml = q.target.sentence.replace('___', '<span class="inline-block px-5 py-0.5 mx-1 rounded bg-indigo-100 text-indigo-800 font-mono font-extrabold border-b-2 border-indigo-500">_______</span>');
+        promptArea.innerHTML = `
+          <div class="text-xs font-bold text-indigo-600 mb-2">依上下文語意，選出最適合填入空格的單字：</div>
+          <p class="text-base sm:text-lg font-medium text-slate-800 leading-relaxed bg-slate-50 p-4 rounded-xl border border-slate-200/80">${sentenceHtml}</p>
+        `;
+      }
+
+      optionsArea.innerHTML = q.options.map((opt, idx) => {
+        const label = q.mode === 'en2zh' ? opt.meaning : opt.word;
+        return `
+          <button type="button" onclick="submitQuizAnswer(${opt.id})" data-opt-id="${opt.id}"
+            class="quiz-opt-btn w-full text-left p-4 rounded-xl border-2 border-slate-200 bg-white hover:border-indigo-400 hover:bg-indigo-50/30 transition flex items-center gap-3 group">
+            <span class="w-7 h-7 rounded-lg bg-slate-100 group-hover:bg-indigo-100 text-slate-600 group-hover:text-indigo-700 font-extrabold text-xs flex items-center justify-center shrink-0">${idx + 1}</span>
+            <span class="font-bold text-sm sm:text-base text-slate-800">${label}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function revealSpellingHint() {
+      document.getElementById('spelling-zh-hint').classList.remove('hidden');
+    }
+
+    function giveUpSpelling() {
+      if (activeQuiz.answered) return;
+      finalizeQuizResult(false, '(未作答)');
+    }
+
+    function submitSpellingAnswer() {
+      if (activeQuiz.answered) return;
+      const userRaw = (document.getElementById('spelling-input').value || '').trim();
+      if (!userRaw) {
+        showToast('請先輸入英文單字！', 'error');
+        return;
+      }
+      const q = activeQuiz.questions[activeQuiz.currentIndex];
+      const isCorrect = userRaw.toLowerCase() === q.target.word.toLowerCase();
+      finalizeQuizResult(isCorrect, userRaw);
+    }
+
+    function submitQuizAnswer(selectedId) {
+      if (activeQuiz.answered) return;
+      const q = activeQuiz.questions[activeQuiz.currentIndex];
+      const isCorrect = selectedId === q.target.id;
+
+      document.querySelectorAll('.quiz-opt-btn').forEach(btn => {
+        const optId = Number(btn.getAttribute('data-opt-id'));
+        btn.disabled = true;
+        if (optId === q.target.id) {
+          btn.className = 'quiz-opt-btn w-full text-left p-4 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-900 flex items-center gap-3';
+        } else if (optId === selectedId && !isCorrect) {
+          btn.className = 'quiz-opt-btn w-full text-left p-4 rounded-xl border-2 border-rose-500 bg-rose-50 text-rose-900 flex items-center gap-3';
+        } else {
+          btn.className = 'quiz-opt-btn w-full text-left p-4 rounded-xl border-2 border-slate-100 bg-slate-50/50 text-slate-400 flex items-center gap-3';
+        }
+      });
+
+      finalizeQuizResult(isCorrect);
+    }
+
+    function finalizeQuizResult(isCorrect, userTypedWord = null) {
+      activeQuiz.answered = true;
+      const q = activeQuiz.questions[activeQuiz.currentIndex];
+      const banner = document.getElementById('quiz-feedback-banner');
+
+      if (q.mode === 'spelling_cloze') {
+        const inputEl = document.getElementById('spelling-input');
+        inputEl.disabled = true;
+        document.getElementById('spelling-submit-btn').disabled = true;
+        inputEl.className = isCorrect
+          ? 'flex-1 px-4 py-3 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-lg font-extrabold text-emerald-900'
+          : 'flex-1 px-4 py-3 rounded-xl border-2 border-rose-500 bg-rose-50 text-lg font-extrabold text-rose-900';
+      }
+
+      if (isCorrect) {
+        activeQuiz.correctCount++;
+        currentStreak++;
+        if (activeQuiz.isMistakeRetry) {
+          delete mistakesMap[q.target.id];
+          if (!masteredIds.includes(q.target.id)) masteredIds.push(q.target.id);
+          banner.className = 'p-3.5 rounded-xl mb-4 flex items-center justify-between bg-emerald-100 text-emerald-900 font-bold text-sm';
+          banner.innerHTML = `<span>🎉 重練答對！此單字已「精熟畢業」並移出錯題本</span><span>連勝 ${currentStreak} 🔥</span>`;
+        } else {
+          if (!masteredIds.includes(q.target.id) && !mistakesMap[q.target.id]) {
+            masteredIds.push(q.target.id);
+          }
+          banner.className = 'p-3.5 rounded-xl mb-4 flex items-center justify-between bg-emerald-100 text-emerald-900 font-bold text-sm';
+          banner.innerHTML = `<span>✅ 答對了！觀念非常清晰</span><span>連勝 ${currentStreak} 🔥</span>`;
+        }
+      } else {
+        currentStreak = 0;
+        activeQuiz.wrongWordsInSession.push(q.target);
+        const prevCount = mistakesMap[q.target.id]?.count || 0;
+        mistakesMap[q.target.id] = {
+          count: prevCount + 1,
+          lastWrongAt: Date.now()
+        };
+        masteredIds = masteredIds.filter(id => id !== q.target.id);
+
+        const wrongDetail = userTypedWord ? `（你的拼寫：${userTypedWord} → 正解：${q.target.word}）` : '';
+        banner.className = 'p-3.5 rounded-xl mb-4 flex items-center justify-between bg-rose-100 text-rose-900 font-bold text-sm';
+        banner.innerHTML = `<span>❌ 答錯了！${wrongDetail} 已自動收錄至錯題本（累計錯 ${prevCount + 1} 次）</span>`;
+      }
+
+      saveToStorage();
+
+      const fullSentence = q.target.sentence.replace('___', `<strong class="text-indigo-700 underline">${q.target.word}</strong>`);
+      document.getElementById('fb-word').textContent = `${q.target.word} (${q.target.pos})`;
+      document.getElementById('fb-meaning').textContent = q.target.meaning;
+      document.getElementById('fb-collocation').textContent = `Level ${q.target.level} 核心詞彙`;
+      document.getElementById('fb-example').innerHTML = fullSentence;
+      document.getElementById('fb-example-zh').textContent = q.target.sentenceZh;
+      document.getElementById('fb-speak-btn').onclick = () => speakWord(q.target.word);
+
+      const nextBtn = document.getElementById('quiz-next-btn');
+      nextBtn.textContent = activeQuiz.currentIndex + 1 >= activeQuiz.questions.length ? '查看測驗結算報告 →' : '下一題 (Enter) →';
+      document.getElementById('quiz-feedback-area').classList.remove('hidden');
+      if (q.mode !== 'en2zh') speakWord(q.target.word);
+    }
+
+    function nextQuizQuestion() {
+      if (activeQuiz.currentIndex + 1 < activeQuiz.questions.length) {
+        activeQuiz.currentIndex++;
+        renderCurrentQuizQuestion();
+      } else {
+        showQuizSummary();
+      }
+    }
+
+    function showQuizSummary() {
+      document.getElementById('quiz-active-panel').classList.add('hidden');
+      document.getElementById('quiz-summary-panel').classList.remove('hidden');
+
+      const total = activeQuiz.questions.length;
+      const accuracy = Math.round((activeQuiz.correctCount / total) * 100);
+      document.getElementById('summary-accuracy').textContent = `${accuracy}%`;
+      document.getElementById('summary-correct').textContent = `${activeQuiz.correctCount} / ${total}`;
+      document.getElementById('summary-wrong').textContent = activeQuiz.wrongWordsInSession.length;
+
+      const wrongListDiv = document.getElementById('summary-wrong-list');
+      const chipsDiv = document.getElementById('summary-wrong-chips');
+
+      if (activeQuiz.wrongWordsInSession.length > 0) {
+        wrongListDiv.classList.remove('hidden');
+        chipsDiv.innerHTML = activeQuiz.wrongWordsInSession.map(w => `
+          <span class="px-3 py-1 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-xs font-bold">
+            ${w.word}（${w.meaning}）
+          </span>
+        `).join('');
+      } else {
+        wrongListDiv.classList.add('hidden');
+      }
+    }
+
+    function exitQuiz() {
+      document.getElementById('quiz-active-panel').classList.add('hidden');
+      document.getElementById('quiz-summary-panel').classList.add('hidden');
+      document.getElementById('quiz-setup-panel').classList.remove('hidden');
+    }
+
+    // ---------------------------------------------------------
+    // 8. TAB 2: 錯題本與精熟畢業重練
+    // ---------------------------------------------------------
+    function setMistakeFilter(lvl) {
+      mistakeFilterLevel = lvl;
+      document.querySelectorAll('.m-filter-btn').forEach(btn => {
+        const btnLvl = btn.getAttribute('data-mlvl');
+        btn.className = String(btnLvl) === String(lvl)
+          ? 'm-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white transition'
+          : 'm-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
+      });
+      renderMistakesList();
+    }
+
+    function getFilteredMistakeWords() {
+      const mistakeIds = Object.keys(mistakesMap).map(Number);
+      let words = VOCAB_BANK.filter(w => mistakeIds.includes(w.id));
+      const sortBy = document.getElementById('mistake-sort-by')?.value || 'count';
+
+      if (sortBy === 'recent') {
+        words.sort((a, b) => (mistakesMap[b.id]?.lastWrongAt || 0) - (mistakesMap[a.id]?.lastWrongAt || 0));
+      } else {
+        words.sort((a, b) => (mistakesMap[b.id]?.count || 0) - (mistakesMap[a.id]?.count || 0));
+      }
+
+      if (mistakeFilterLevel !== 'all') {
+        words = words.filter(w => w.level === Number(mistakeFilterLevel));
+      }
+      return words;
+    }
+
+    function renderMistakesList() {
+      const allMistakeIds = Object.keys(mistakesMap).map(Number);
+      const allMistakeWords = VOCAB_BANK.filter(w => allMistakeIds.includes(w.id));
+
+      document.getElementById('m-cnt-all').textContent = allMistakeWords.length;
+      [3, 4, 5, 6].forEach(lvl => {
+        document.getElementById(`m-cnt-${lvl}`).textContent = allMistakeWords.filter(w => w.level === lvl).length;
+      });
+
+      const filtered = getFilteredMistakeWords();
+      document.getElementById('retry-btn-count').textContent = filtered.length;
+
+      const container = document.getElementById('mistakes-list-container');
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="col-span-full bg-white rounded-2xl border border-slate-200 p-10 text-center">
+            <div class="text-4xl mb-3">✨</div>
+            <h3 class="text-lg font-extrabold text-slate-800">目前此分類沒有待複習的錯題！</h3>
+            <p class="text-sm text-slate-500 mt-1 max-w-md mx-auto">前往「單字測驗」挑戰 180 題庫，或點擊上方「載入範例錯題測試」立即體驗錯題精熟重練。</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(w => {
+        const errCount = mistakesMap[w.id]?.count || 1;
+        const fullSentence = w.sentence.replace('___', `<strong class="text-indigo-700">${w.word}</strong>`);
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col justify-between hover:border-rose-200 transition">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2.5">
+                <div class="flex items-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded-lg text-xs font-extrabold border ${getLevelBadgeClass(w.level)}">Level ${w.level}</span>
+                  <span class="px-2.5 py-0.5 rounded-lg text-xs font-extrabold bg-rose-100 text-rose-700">錯 ${errCount} 次</span>
+                </div>
+                <button type="button" onclick="markMistakeAsMastered(${w.id})" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition">
+                  ✓ 標記精熟 / 移出
+                </button>
+              </div>
+
+              <div class="flex items-baseline gap-2 flex-wrap">
+                <h3 class="text-xl font-extrabold text-slate-900">${w.word}</h3>
+                <span class="text-xs font-bold text-slate-500">${w.pos}</span>
+                <button type="button" onclick="speakWord('${w.word}')" class="p-1 rounded-lg hover:bg-slate-100 text-slate-600 transition" title="發音">🔊</button>
+              </div>
+
+              <p class="text-sm font-bold text-indigo-700 mt-1.5">${w.meaning}</p>
+            </div>
+
+            <div class="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-600 space-y-1">
+              <p class="font-medium text-slate-800">${fullSentence}</p>
+              <p class="text-slate-500">${w.sentenceZh}</p>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function markMistakeAsMastered(wordId) {
+      delete mistakesMap[wordId];
+      if (!masteredIds.includes(wordId)) masteredIds.push(wordId);
+      saveToStorage();
+      renderMistakesList();
+      showToast('已標記為精熟並移出錯題本！', 'success');
+    }
+
+    function clearAllMistakes() {
+      if (Object.keys(mistakesMap).length === 0) {
+        showToast('錯題本目前已經是空的囉！', 'info');
+        return;
+      }
+      mistakesMap = {};
+      saveToStorage();
+      renderMistakesList();
+      showToast('已清空所有錯題紀錄！', 'info');
+    }
+
+    function loadSampleMistakes() {
+      const sampleWords = ["accomplish", "appropriate", "accumulate", "anticipate", "deteriorate", "vulnerable", "abstruse", "acquiesce", "detrimental", "resilient"];
+      sampleWords.forEach((wordStr, idx) => {
+        const found = VOCAB_BANK.find(w => w.word === wordStr);
+        if (found) {
+          mistakesMap[found.id] = { count: (idx % 3) + 1, lastWrongAt: Date.now() - idx * 60000 };
+          masteredIds = masteredIds.filter(id => id !== found.id);
+        }
+      });
+      saveToStorage();
+      renderMistakesList();
+      showToast('已載入 10 個跨 3–6 級學測高頻錯題範例！', 'info');
+    }
+
+    function startMistakeRetryQuiz() {
+      const wordsToRetry = getFilteredMistakeWords();
+      if (wordsToRetry.length === 0) {
+        showToast('目前沒有可重練的錯題，請先進行測驗或載入範例錯題！', 'error');
+        return;
+      }
+      const retryMode = document.getElementById('mistake-retry-mode').value;
+      startQuiz(true, wordsToRetry, retryMode);
+    }
+
+    // ---------------------------------------------------------
+    // 9. TAB 3: 相似字詞實驗室 (30 組圖鑑 + 75 題情境實戰)
+    // ---------------------------------------------------------
+    function setConfusableSubView(subView) {
+      const compareBtn = document.getElementById('conf-tab-compare');
+      const practiceBtn = document.getElementById('conf-tab-practice');
+      const compareView = document.getElementById('confusable-compare-view');
+      const practiceView = document.getElementById('confusable-practice-view');
+
+      if (subView === 'compare') {
+        compareBtn.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-extrabold bg-white text-indigo-700 shadow-sm transition';
+        practiceBtn.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-extrabold text-slate-600 hover:text-slate-900 transition';
+        compareView.classList.remove('hidden');
+        practiceView.classList.add('hidden');
+      } else {
+        practiceBtn.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-extrabold bg-white text-indigo-700 shadow-sm transition';
+        compareBtn.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-extrabold text-slate-600 hover:text-slate-900 transition';
+        practiceView.classList.remove('hidden');
+        compareView.classList.add('hidden');
+      }
+    }
+
+    function renderConfusableCompareCards() {
+      const kw = (document.getElementById('conf-search-input')?.value || '').trim().toLowerCase();
+      const filteredGroups = CONFUSABLE_GROUPS.filter(g => {
+        if (!kw) return true;
+        return g.title.toLowerCase().includes(kw) ||
+               g.tip.toLowerCase().includes(kw) ||
+               g.words.some(w => w.word.toLowerCase().includes(kw) || w.meaning.includes(kw));
+      });
+
+      document.getElementById('conf-group-count-label').textContent = `顯示 ${filteredGroups.length} / ${CONFUSABLE_GROUPS.length} 組易混淆字群`;
+
+      const container = document.getElementById('confusable-cards-grid');
+      container.innerHTML = filteredGroups.map((group, index) => `
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="bg-slate-900 text-white px-5 py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <span class="px-2 py-0.5 rounded bg-indigo-500 text-white text-xs font-extrabold">#${index + 1}</span>
+              <h3 class="text-base sm:text-lg font-extrabold tracking-wide">${group.title}</h3>
+            </div>
+            <span class="text-xs text-indigo-200 font-medium">共 ${group.words.length} 個易混淆字</span>
+          </div>
+
+          <div class="p-5">
+            <div class="bg-amber-50 border border-amber-200/80 rounded-xl p-3.5 mb-4 flex items-start gap-2.5">
+              <span class="text-base">💡</span>
+              <div class="text-xs sm:text-sm text-amber-950 font-medium leading-relaxed">
+                <span class="font-extrabold">辨析口訣：</span>${group.tip}
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-${Math.min(group.words.length, 4)} gap-3.5">
+              ${group.words.map(w => `
+                <div class="rounded-xl border border-slate-200 bg-slate-50/60 p-4 flex flex-col justify-between">
+                  <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                      <span class="px-2 py-0.5 rounded text-[11px] font-extrabold border ${getLevelBadgeClass(w.level)}">Lv.${w.level}</span>
+                      <button type="button" onclick="speakWord('${w.word}')" class="p-1 rounded hover:bg-white text-slate-600 transition" title="聆聽發音">🔊</button>
+                    </div>
+                    <div class="flex items-baseline gap-1.5">
+                      <span class="text-lg font-extrabold text-slate-900">${w.word}</span>
+                      <span class="text-xs font-bold text-slate-500">${w.pos}</span>
+                    </div>
+                    <div class="text-sm font-bold text-indigo-700 mt-1">${w.meaning}</div>
+                  </div>
+                  <p class="text-xs text-slate-600 mt-3 pt-2.5 border-t border-slate-200/70 italic leading-relaxed">"${w.example}"</p>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function initConfusableSession(count = 15) {
+      [15, 30, 75].forEach(c => {
+        const btn = document.getElementById(`conf-set-${c}`);
+        if (btn) {
+          btn.className = c === count
+            ? 'conf-set-btn px-3 py-1.5 rounded-lg font-bold bg-indigo-600 text-white transition'
+            : 'conf-set-btn px-3 py-1.5 rounded-lg font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+        }
+      });
+
+      confusableSessionPool = shuffleArray(CONFUSABLE_QUESTIONS).slice(0, count);
+      confusableCurrentIdx = 0;
+      confusableScore = 0;
+      confusableAnsweredCount = 0;
+      updateConfusableScoreUI();
+      renderConfusableQuestion();
+    }
+
+    function updateConfusableScoreUI() {
+      document.getElementById('conf-score-display').textContent = confusableScore;
+      document.getElementById('conf-answered-display').textContent = confusableAnsweredCount;
+    }
+
+    function renderConfusableQuestion() {
+      const q = confusableSessionPool[confusableCurrentIdx];
+      confusableAnswered = false;
+
+      document.getElementById('conf-q-idx').textContent = confusableCurrentIdx + 1;
+      document.getElementById('conf-q-total').textContent = confusableSessionPool.length;
+      document.getElementById('conf-q-group-tag').textContent = `字群：${q.group}`;
+
+      const formattedSentence = q.sentence.replace('_______', '<span class="inline-block px-4 py-0.5 mx-1 rounded bg-amber-100 text-amber-800 border-b-2 border-amber-500 font-mono">_______</span>');
+      document.getElementById('conf-q-sentence').innerHTML = formattedSentence;
+      document.getElementById('conf-q-explanation').classList.add('hidden');
+
+      const optionsDiv = document.getElementById('conf-q-options');
+      optionsDiv.innerHTML = q.options.map((opt, idx) => `
+        <button type="button" onclick="submitConfusableAnswer('${opt}')" data-copt="${opt}"
+          class="conf-opt-btn p-4 rounded-xl border-2 border-slate-200 bg-white hover:border-indigo-400 hover:bg-indigo-50/30 text-left font-bold text-base text-slate-800 transition flex items-center gap-3">
+          <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-600 text-xs font-extrabold flex items-center justify-center">${String.fromCharCode(65 + idx)}</span>
+          <span>${opt}</span>
+        </button>
+      `).join('');
+    }
+
+    function submitConfusableAnswer(selectedOpt) {
+      if (confusableAnswered) return;
+      confusableAnswered = true;
+      confusableAnsweredCount++;
+
+      const q = confusableSessionPool[confusableCurrentIdx];
+      const isCorrect = selectedOpt === q.answer;
+      if (isCorrect) confusableScore++;
+      updateConfusableScoreUI();
+
+      document.querySelectorAll('.conf-opt-btn').forEach(btn => {
+        const val = btn.getAttribute('data-copt');
+        btn.disabled = true;
+        if (val === q.answer) {
+          btn.className = 'conf-opt-btn p-4 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-900 text-left font-extrabold text-base flex items-center gap-3';
+        } else if (val === selectedOpt && !isCorrect) {
+          btn.className = 'conf-opt-btn p-4 rounded-xl border-2 border-rose-500 bg-rose-50 text-rose-900 text-left font-bold text-base flex items-center gap-3';
+        } else {
+          btn.className = 'conf-opt-btn p-4 rounded-xl border-2 border-slate-100 bg-slate-50 text-slate-400 text-left font-bold text-base flex items-center gap-3';
+        }
+      });
+
+      // 若答錯且正解存在於 180 字庫中，同步自動加入錯題本
+      if (!isCorrect) {
+        const matchedWord = VOCAB_BANK.find(w => w.word.toLowerCase() === q.answer.toLowerCase());
+        if (matchedWord) {
+          const prev = mistakesMap[matchedWord.id]?.count || 0;
+          mistakesMap[matchedWord.id] = { count: prev + 1, lastWrongAt: Date.now() };
+          masteredIds = masteredIds.filter(id => id !== matchedWord.id);
+          saveToStorage();
+        }
+      }
+
+      const statusEl = document.getElementById('conf-q-status');
+      if (isCorrect) {
+        statusEl.className = 'p-3 rounded-xl font-bold text-sm mb-3 bg-emerald-100 text-emerald-900';
+        statusEl.textContent = `✅ 精準判斷！正確答案為 ${q.answer}`;
+      } else {
+        statusEl.className = 'p-3 rounded-xl font-bold text-sm mb-3 bg-rose-100 text-rose-900';
+        statusEl.textContent = `❌ 掉入陷阱囉！正確答案應為 ${q.answer}`;
+      }
+
+      document.getElementById('conf-q-zh').textContent = `句意：${q.zh}`;
+      document.getElementById('conf-q-detail').textContent = q.explanation;
+      document.getElementById('conf-q-explanation').classList.remove('hidden');
+      speakWord(q.answer);
+    }
+
+    function nextConfusableQuestion() {
+      confusableCurrentIdx = (confusableCurrentIdx + 1) % confusableSessionPool.length;
+      renderConfusableQuestion();
+    }
+
+    function prevConfusableQuestion() {
+      confusableCurrentIdx = (confusableCurrentIdx - 1 + confusableSessionPool.length) % confusableSessionPool.length;
+      renderConfusableQuestion();
+    }
+
+    // ---------------------------------------------------------
+    // 10. TAB 4: 3–6 級單字庫（分頁渲染 + 3D 翻轉字卡）
+    // ---------------------------------------------------------
+    function setWordBankLevel(lvl) {
+      wbFilterLevel = lvl;
+      document.querySelectorAll('.wb-lvl-btn').forEach(btn => {
+        const btnLvl = btn.getAttribute('data-wblvl');
+        btn.className = String(btnLvl) === String(lvl)
+          ? 'wb-lvl-btn px-3 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white transition'
+          : 'wb-lvl-btn px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
+      });
+      wbCurrentPage = 1;
+      fcIndex = 0;
+      renderWordBank();
+    }
+
+    function resetWordBankPageAndRender() {
+      wbCurrentPage = 1;
+      fcIndex = 0;
+      renderWordBank();
+    }
+
+    function setWordBankViewMode(mode) {
+      wbViewMode = mode;
+      const listBtn = document.getElementById('wb-mode-list');
+      const fcBtn = document.getElementById('wb-mode-flashcard');
+      const listWrapper = document.getElementById('wb-list-wrapper');
+      const fcContainer = document.getElementById('wb-flashcard-container');
+
+      if (mode === 'list') {
+        listBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm transition';
+        fcBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+        listWrapper.classList.remove('hidden');
+        fcContainer.classList.add('hidden');
+      } else {
+        fcBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm transition';
+        listBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+        fcContainer.classList.remove('hidden');
+        listWrapper.classList.add('hidden');
+        renderCurrentFlashcard();
+      }
+    }
+
+    function renderWordBank() {
+      const keyword = (document.getElementById('wb-search-input').value || '').trim().toLowerCase();
+      wbFilteredList = VOCAB_BANK.filter(w => {
+        const matchLevel = wbFilterLevel === 'all' || w.level === Number(wbFilterLevel);
+        const matchQuery = !keyword ||
+          w.word.toLowerCase().includes(keyword) ||
+          w.meaning.includes(keyword) ||
+          w.sentence.toLowerCase().includes(keyword);
+        return matchLevel && matchQuery;
+      });
+
+      const listContainer = document.getElementById('wb-list-container');
+      const paginationBar = document.getElementById('wb-pagination-bar');
+
+      if (wbFilteredList.length === 0) {
+        listContainer.innerHTML = `
+          <div class="col-span-full bg-white rounded-2xl border border-slate-200 p-10 text-center">
+            <p class="text-base font-bold text-slate-700">找不到符合「${keyword}」的單字</p>
+            <p class="text-xs text-slate-500 mt-1">請嘗試清除搜尋關鍵字或切換其他字彙級別</p>
+          </div>
+        `;
+        paginationBar.innerHTML = '';
+      } else {
+        const totalPages = Math.ceil(wbFilteredList.length / WB_PAGE_SIZE);
+        if (wbCurrentPage > totalPages) wbCurrentPage = 1;
+        const startIdx = (wbCurrentPage - 1) * WB_PAGE_SIZE;
+        const pageItems = wbFilteredList.slice(startIdx, startIdx + WB_PAGE_SIZE);
+
+        listContainer.innerHTML = pageItems.map(w => {
+          const inMistakes = Boolean(mistakesMap[w.id]);
+          const fullSentence = w.sentence.replace('___', `<strong class="text-indigo-700">${w.word}</strong>`);
+          return `
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col justify-between hover:border-indigo-300 transition">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-2">
+                  <span class="px-2.5 py-0.5 rounded-lg text-xs font-extrabold border ${getLevelBadgeClass(w.level)}">Level ${w.level}</span>
+                  <button type="button" onclick="addWordToMistakes(${w.id})"
+                    class="text-xs font-bold px-2.5 py-1 rounded-lg transition ${
+                      inMistakes
+                        ? 'bg-rose-50 text-rose-700 border border-rose-200'
+                        : 'bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-700'
+                    }">
+                    ${inMistakes ? '✓ 已在錯題本' : '+ 加入錯題本'}
+                  </button>
+                </div>
+
+                <div class="flex items-baseline gap-2 flex-wrap">
+                  <h3 class="text-lg font-extrabold text-slate-900">${w.word}</h3>
+                  <span class="text-xs font-bold text-slate-500">${w.pos}</span>
+                  <button type="button" onclick="speakWord('${w.word}')" class="p-1 rounded hover:bg-slate-100 text-slate-600 transition" title="聆聽發音">🔊</button>
+                </div>
+
+                <p class="text-sm font-bold text-indigo-700 mt-1.5">${w.meaning}</p>
+              </div>
+
+              <div class="mt-3.5 pt-3 border-t border-slate-100 text-xs space-y-1">
+                <p class="text-slate-800 font-medium leading-relaxed">${fullSentence}</p>
+                <p class="text-slate-500">${w.sentenceZh}</p>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        // 渲染分頁按鈕
+        if (totalPages > 1) {
+          let btns = `<button type="button" onclick="goWordBankPage(${wbCurrentPage - 1})" ${wbCurrentPage === 1 ? 'disabled' : ''} class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-bold text-slate-700 disabled:opacity-40">← 上一頁</button>`;
+          for (let p = 1; p <= totalPages; p++) {
+            btns += `<button type="button" onclick="goWordBankPage(${p})" class="px-3 py-1.5 rounded-lg text-xs font-bold ${p === wbCurrentPage ? 'bg-indigo-600 text-white' : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50'}">${p}</button>`;
+          }
+          btns += `<button type="button" onclick="goWordBankPage(${wbCurrentPage + 1})" ${wbCurrentPage === totalPages ? 'disabled' : ''} class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-bold text-slate-700 disabled:opacity-40">下一頁 →</button>`;
+          paginationBar.innerHTML = btns;
+        } else {
+          paginationBar.innerHTML = '';
+        }
+      }
+
+      if (wbViewMode === 'flashcard') {
+        renderCurrentFlashcard();
+      }
+    }
+
+    function goWordBankPage(page) {
+      wbCurrentPage = page;
+      renderWordBank();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function addWordToMistakes(wordId) {
+      if (mistakesMap[wordId]) {
+        showToast('此單字已經在錯題本中囉！', 'info');
+        return;
+      }
+      mistakesMap[wordId] = { count: 1, lastWrongAt: Date.now() };
+      masteredIds = masteredIds.filter(id => id !== wordId);
+      saveToStorage();
+      renderWordBank();
+      showToast('已加入專屬錯題本！', 'success');
+    }
+
+    // 3D 翻轉字卡控制
+    function renderCurrentFlashcard() {
+      if (wbFilteredList.length === 0) return;
+      if (fcIndex >= wbFilteredList.length) fcIndex = 0;
+
+      const w = wbFilteredList[fcIndex];
+      fcFlipped = false;
+      document.getElementById('flashcard-inner').classList.remove('rotate-y-180');
+
+      document.getElementById('fc-curr').textContent = fcIndex + 1;
+      document.getElementById('fc-total').textContent = wbFilteredList.length;
+
+      const lvlBadge = document.getElementById('fc-front-level');
+      lvlBadge.textContent = `Level ${w.level}`;
+      lvlBadge.className = `px-3 py-1 rounded-full text-xs font-extrabold border ${getLevelBadgeClass(w.level)}`;
+
+      document.getElementById('fc-front-word').textContent = w.word;
+      document.getElementById('fc-front-pos').textContent = w.pos;
+
+      const fullSentence = w.sentence.replace('___', w.word);
+      document.getElementById('fc-back-word').textContent = `${w.word} (${w.pos})`;
+      document.getElementById('fc-back-meaning').textContent = w.meaning;
+      document.getElementById('fc-back-example').textContent = fullSentence;
+      document.getElementById('fc-back-example-zh').textContent = w.sentenceZh;
+    }
+
+    function flipFlashcard() {
+      if (wbFilteredList.length === 0) return;
+      fcFlipped = !fcFlipped;
+      const inner = document.getElementById('flashcard-inner');
+      inner.classList.toggle('rotate-y-180', fcFlipped);
+    }
+
+    function nextFlashcard() {
+      if (wbFilteredList.length === 0) return;
+      fcIndex = (fcIndex + 1) % wbFilteredList.length;
+      renderCurrentFlashcard();
+    }
+
+    function prevFlashcard() {
+      if (wbFilteredList.length === 0) return;
+      fcIndex = (fcIndex - 1 + wbFilteredList.length) % wbFilteredList.length;
+      renderCurrentFlashcard();
+    }
+
+    function shuffleFlashcards() {
+      if (wbFilteredList.length === 0) return;
+      wbFilteredList = shuffleArray(wbFilteredList);
+      fcIndex = 0;
+      renderCurrentFlashcard();
+      showToast('字卡順序已隨機洗牌！', 'info');
+    }
+
+    function speakCurrentFlashcard() {
+      if (wbFilteredList.length === 0) return;
+      speakWord(wbFilteredList[fcIndex].word);
+    }
+
+    function addCurrentFlashcardToMistakes() {
+      if (wbFilteredList.length === 0) return;
+      addWordToMistakes(wbFilteredList[fcIndex].id);
+    }
+
+    // ---------------------------------------------------------
+    // 11. 全域鍵盤快捷鍵（測驗 + 3D 字卡）
+    // ---------------------------------------------------------
+    function handleGlobalKeydown(e) {
+      // 若正在輸入框中
+      if (document.activeElement && document.activeElement.tagName === 'INPUT') {
+        if (e.key === 'Enter' && document.activeElement.id === 'spelling-input') {
+          e.preventDefault();
+          if (!activeQuiz.answered) {
+            submitSpellingAnswer();
+          } else {
+            nextQuizQuestion();
+          }
+        }
+        return;
+      }
+
+      // 測驗進行中快捷鍵
+      const quizActiveVisible = !document.getElementById('quiz-active-panel').classList.contains('hidden');
+      if (quizActiveVisible) {
+        if (['1', '2', '3', '4'].includes(e.key) && !activeQuiz.answered) {
+          const idx = Number(e.key) - 1;
+          const buttons = document.querySelectorAll('.quiz-opt-btn');
+          if (buttons[idx]) buttons[idx].click();
+        } else if ((e.key === 'Enter' || e.key === ' ') && activeQuiz.answered) {
+          e.preventDefault();
+          nextQuizQuestion();
+        }
+        return;
+      }
+
+      // 3D 翻轉字卡快捷鍵
+      const wbVisible = !document.getElementById('view-wordbank').classList.contains('hidden');
+      if (wbVisible && wbViewMode === 'flashcard') {
+        if (e.key === ' ') {
+          e.preventDefault();
+          flipFlashcard();
+        } else if (e.key === 'ArrowRight') {
+          nextFlashcard();
+        } else if (e.key === 'ArrowLeft') {
+          prevFlashcard();
+        }
+      }
+    }
+  </script>
+</body>
+</html>
